@@ -1,0 +1,2370 @@
+# ORVEXA Architectural Design Platform
+## Complete Product Requirements Document (PRD) and Technical Architecture
+
+**Document status:** Final product definition and implementation baseline  
+**Product owner:** ORVEXA Technologies  
+**Initial operating model:** Internal application  
+**Initial users:** 1 Super Admin and up to 5 Admins  
+**Initial market:** Tamil Nadu, India  
+**Initial building category:** Residential architecture  
+**Primary interface:** Browser-based web application  
+**Primary design principle:** One structured building model as the source of truth  
+**Document purpose:** Guide product design, software architecture, implementation, testing and deployment.
+
+---
+
+# PART 1 — PRODUCT DEFINITION
+
+## 1. Product overview
+
+ORVEXA Architectural Design Platform is an internal architectural design, planning, CAD and BIM-assisted documentation application.
+
+The platform will enable ORVEXA's architectural team to manage residential projects from initial client requirements through site analysis, concept design, editable architectural drawings, 3D modelling, elevations, sections, validation and final drawing delivery.
+
+It must support an architect-controlled workflow. AI will assist with design proposals and interpretation, while deterministic geometry and validation systems will manage dimensions, building relationships and technical checks.
+
+The platform is not intended to be a simple AI floor-plan generator, image generator or project-management dashboard.
+
+### 1.1 Product objectives
+
+1. Digitise ORVEXA's existing manual architectural workflow.
+2. Reduce repetitive drafting and documentation work.
+3. Generate editable architectural drawings inside a web browser.
+4. Support multi-floor residential building projects.
+5. Generate a coordinated 3D model from architectural geometry.
+6. Generate elevations, sections and drawing schedules.
+7. Provide AI-assisted design alternatives.
+8. Support configurable building-rule checks.
+9. Maintain complete project revisions and document history.
+10. Export professional architectural deliverables.
+
+### 1.2 Product boundaries
+
+The initial application is exclusively for internal ORVEXA operations.
+
+It will not initially provide:
+
+- Public customer registration.
+- External architect registration.
+- Subscription plans.
+- Public SaaS tenant management.
+- External company workspaces.
+- Client self-service project creation.
+- Public design marketplaces.
+- Mobile-native CAD applications.
+
+A future external SaaS version may be considered, but the initial database and permissions should not unnecessarily prevent that expansion.
+
+---
+
+# PART 2 — USERS AND PERMISSIONS
+
+## 2. User roles
+
+The application will have exactly two roles.
+
+### 2.1 Super Admin
+
+The Super Admin has complete application authority.
+
+Permissions:
+
+- Access all projects.
+- Create projects.
+- Edit projects.
+- Archive projects.
+- Restore archived projects.
+- Delete projects according to controlled deletion rules.
+- Create Admin accounts.
+- Edit Admin account information.
+- Activate Admin accounts.
+- Deactivate Admin accounts.
+- Reset Admin access.
+- Assign projects to Admins.
+- Access every drawing and document.
+- Configure application settings.
+- Manage AI provider settings.
+- Manage drawing templates.
+- Manage building-rule datasets.
+- Manage material and component libraries.
+- View audit logs.
+- Manage exports and background processing.
+- Configure backup and retention policies.
+
+There must be only one active Super Admin identity.
+
+### 2.2 Admin
+
+An Admin can perform normal architectural operations.
+
+Permissions:
+
+- Create projects.
+- View permitted projects.
+- Edit permitted projects.
+- Enter client requirements.
+- Enter site information.
+- Generate architectural concepts.
+- Edit 2D drawings.
+- Create and modify building models.
+- Generate 3D models.
+- Generate elevations and sections.
+- Run validation.
+- Generate documents.
+- Export files.
+- Manage project revisions.
+- Add project comments.
+- Archive projects if permitted by the Super Admin.
+
+Restrictions:
+
+- Cannot create Admin accounts.
+- Cannot edit Admin accounts.
+- Cannot deactivate Admin accounts.
+- Cannot delete Admin accounts.
+- Cannot promote or demote users.
+- Cannot create or modify the Super Admin.
+- Cannot change global security settings.
+- Cannot alter global permission rules.
+
+### 2.3 Access-control requirements
+
+- Enforce permissions on the backend, not only in the frontend.
+- Never trust a role value sent by the browser.
+- Every protected API route must verify authentication and permissions.
+- Admin project access must be checked for every project-specific request.
+- Deactivated accounts must lose access immediately.
+- Maintain an audit record of privileged actions.
+- Do not implement a Staff role.
+
+---
+
+# PART 3 — APPLICATION MODULES
+
+## 3. Authentication and security
+
+Required features:
+
+- Login page.
+- Logout.
+- Secure password hashing.
+- Password reset controlled by Super Admin.
+- Session expiry.
+- Secure session cookies.
+- Login attempt throttling.
+- Account activation/deactivation.
+- CSRF protection where applicable.
+- Secure headers.
+- Server-side role checks.
+- Login activity records.
+- Audit logging.
+
+No public signup should exist.
+
+## 4. Main dashboard
+
+The dashboard must show:
+
+- Total projects.
+- Active projects.
+- Projects under requirements collection.
+- Projects under design.
+- Projects awaiting review.
+- Approved projects.
+- Completed projects.
+- Recently modified projects.
+- Assigned projects.
+- Recent activity.
+- Background processing status.
+- Failed export or processing jobs.
+
+Dashboard filters:
+
+- Project status.
+- Project type.
+- Assigned Admin.
+- Project creation date.
+- Project location.
+- Project name.
+- Client name.
+
+The dashboard must provide a direct route to create a project.
+
+## 5. Project management
+
+Every architectural engagement must be represented as an individual project.
+
+### Project fields
+
+- Unique project reference.
+- Project name.
+- Client name.
+- Client contact information.
+- Project address.
+- City.
+- District.
+- State.
+- Country.
+- Project category.
+- Project description.
+- Assigned Admin.
+- Project status.
+- Creation date.
+- Last updated date.
+- Expected completion date.
+- Internal notes.
+
+### Project statuses
+
+1. New.
+2. Requirements collection.
+3. Site analysis.
+4. Concept design.
+5. Design development.
+6. Internal review.
+7. Client review.
+8. Approved design.
+9. Construction documentation.
+10. Final delivery.
+11. Archived.
+
+A status change must be recorded in project activity history.
+
+### Project workspace
+
+Each project must have the following sections:
+
+- Overview.
+- Client information.
+- Site information.
+- Requirements.
+- Site analysis.
+- Design alternatives.
+- 2D drawings.
+- Building model.
+- Floors.
+- 3D view.
+- Elevations.
+- Sections.
+- Interior design.
+- Validation.
+- Area statements.
+- Schedules.
+- Documents.
+- Revisions.
+- Activity history.
+- Exports.
+
+---
+
+# PART 4 — ARCHITECTURAL INPUT AND SITE ANALYSIS
+
+## 6. Client requirement collection
+
+The application must support structured requirement collection.
+
+### Client information
+
+- Client name.
+- Contact number.
+- Email.
+- Project address.
+- Communication notes.
+
+### Site information
+
+- Plot shape.
+- Plot width.
+- Plot length.
+- Plot area.
+- Boundary dimensions.
+- North direction.
+- Road position.
+- Road width.
+- Number of road-facing sides.
+- Corner plot status.
+- Existing buildings.
+- Existing walls.
+- Trees and obstacles.
+- Site levels.
+- Slope information.
+- Survey reference documents.
+
+### Units
+
+The system must support:
+
+- Feet.
+- Inches.
+- Feet and inches.
+- Millimetres.
+- Centimetres.
+- Metres.
+- Square feet.
+- Square metres.
+
+All calculations must use a consistent canonical internal unit.
+
+**Canonical geometry unit: millimetres.**
+
+The UI may display feet and inches, but conversion and calculation must use precise numeric values. Do not store dimensions as unvalidated display strings.
+
+### Building requirements
+
+- Building type.
+- Number of floors.
+- Number of units.
+- Bedroom count.
+- Bathroom count.
+- Living room.
+- Dining room.
+- Kitchen.
+- Utility area.
+- Pooja room.
+- Store room.
+- Balcony.
+- Parking.
+- Staircase.
+- Lift.
+- Terrace.
+- Open-to-sky areas.
+- Service areas.
+- Accessibility requirements.
+
+### Client preferences
+
+- Architectural style.
+- Preferred room arrangements.
+- Open or closed kitchen.
+- Privacy.
+- Natural light.
+- Cross ventilation.
+- Vastu preferences.
+- Furniture requirements.
+- Budget range.
+- Future expansion.
+- Special instructions.
+
+Requirements must remain editable and versioned.
+
+## 7. Site geometry and analysis
+
+The application must provide a site editor.
+
+### Site editor functions
+
+- Draw plot boundary.
+- Enter exact boundary dimensions.
+- Support rectangular plots.
+- Support irregular polygon plots.
+- Edit boundary vertices.
+- Define road edges.
+- Set north direction.
+- Define neighbouring properties where known.
+- Mark existing structures.
+- Mark obstacles.
+- Set ground levels when available.
+- Display site dimensions.
+- Calculate site area.
+
+### Buildable envelope
+
+The application must support configurable setback constraints:
+
+- Front setback.
+- Rear setback.
+- Left setback.
+- Right setback.
+- Other applicable restrictions.
+
+The buildable envelope must be calculated from the plot geometry and the applicable rule configuration.
+
+The application must not automatically assume that every rectangular plot has four identical or fixed setbacks.
+
+### Site analysis output
+
+- Site boundary.
+- Site area.
+- Road position.
+- North arrow.
+- Configured setbacks.
+- Buildable envelope.
+- Potential building footprint.
+- Open spaces.
+- Access zones.
+- Parking feasibility.
+- Site constraints.
+- Missing information warnings.
+
+All site-analysis results must show their input assumptions.
+
+---
+
+# PART 5 — ARCHITECTURAL DESIGN GENERATION
+
+## 8. AI-assisted design generation
+
+The AI design assistant must use structured project data rather than generating drawings from an unstructured text prompt alone.
+
+### AI inputs
+
+- Project requirements.
+- Site dimensions.
+- Site boundary geometry.
+- Buildable envelope.
+- Number of floors.
+- Room requirements.
+- Room size preferences.
+- Client preferences.
+- Existing project constraints.
+- Vastu preferences.
+- Configured building rules.
+
+### AI output
+
+AI should return structured design proposals that can be checked by the geometry engine.
+
+A design proposal must include:
+
+- Design alternative ID.
+- Design description.
+- Floor arrangement.
+- Room definitions.
+- Room dimensions.
+- Room locations.
+- Wall geometry.
+- Door placements.
+- Window placements.
+- Staircase arrangement.
+- Circulation relationships.
+- Design assumptions.
+- Known limitations.
+- Validation status.
+
+AI must not return only an image when the user requests an editable architectural layout.
+
+### Design alternatives
+
+The system should support multiple alternatives, with no fixed limit imposed by the product specification.
+
+Suggested design objectives:
+
+- Space-efficient.
+- Better daylight.
+- Improved ventilation.
+- Greater privacy.
+- Vastu-preference-oriented.
+- Premium spacious layout.
+
+Alternatives must be genuinely different arrangements, not just different colours or furniture styles.
+
+### AI design limitations
+
+AI-generated proposals must pass deterministic geometry checks before they become editable project designs.
+
+The application must reject or flag:
+
+- Invalid geometry.
+- Overlapping room boundaries.
+- Invalid wall connections.
+- Rooms outside the permitted building envelope.
+- Invalid opening placement.
+- Missing required spaces.
+- Conflicting dimensions.
+
+The user must be able to inspect and edit each alternative.
+
+---
+
+# PART 6 — CENTRAL BUILDING MODEL
+
+## 9. Single source of truth
+
+This is the most important technical requirement.
+
+The application must maintain one structured building model.
+
+The building model is the source of truth for:
+
+- 2D floor plans.
+- 3D building geometry.
+- Elevations.
+- Sections.
+- Room schedules.
+- Door schedules.
+- Window schedules.
+- Area statements.
+- Quantity calculations.
+- IFC exports.
+- Drawing sheets.
+
+Do not create independent 2D, 3D and elevation generators that maintain unrelated geometry.
+
+### Core building entities
+
+The building model must support:
+
+- Building.
+- Site.
+- Floor.
+- Storey elevation.
+- Room.
+- Space.
+- Wall.
+- Wall type.
+- Wall opening.
+- Door.
+- Window.
+- Slab.
+- Roof.
+- Staircase.
+- Stair flight.
+- Landing.
+- Column reference.
+- Beam reference.
+- Balcony.
+- Railing.
+- Lift shaft.
+- Service shaft.
+- Furniture.
+- Fixture.
+- Annotation.
+- Dimension.
+- Grid.
+- Drawing layer.
+- Material.
+- Component type.
+
+### Geometry requirements
+
+- Accurate coordinates.
+- Exact dimensions.
+- Object identity.
+- Object relationships.
+- Geometry validation.
+- Connected wall relationships.
+- Opening-to-wall relationships.
+- Floor-to-floor relationships.
+- Parent-child relationships.
+- Object version history.
+
+Every object must have a persistent unique ID.
+
+### Geometry update example
+
+If a bedroom wall changes from 3,658 mm to 3,962 mm:
+
+1. Update wall geometry.
+2. Recalculate affected room geometry.
+3. Recalculate room area.
+4. Check connected walls.
+5. Check doors and windows.
+6. Update dimensions.
+7. Update 3D geometry.
+8. Update affected elevations and sections.
+9. Update applicable quantities.
+10. Re-run applicable validation.
+
+Changes must be transactional. If an edit produces invalid geometry, the system should either reject the change or clearly preserve it as an unresolved draft state.
+
+### Model versioning
+
+Every saved model revision must have:
+
+- Model revision ID.
+- Project ID.
+- Revision number.
+- Author.
+- Creation timestamp.
+- Change description.
+- Model snapshot.
+- Parent revision.
+- Validation summary.
+
+The model must be recoverable from an earlier revision.
+
+---
+
+# PART 7 — BROWSER-BASED 2D CAD EDITOR
+
+## 10. 2D drawing workspace
+
+The application must provide a professional browser-based drawing editor.
+
+### Workspace layout
+
+- Top toolbar.
+- Left drawing tools panel.
+- Central drawing canvas.
+- Right object properties panel.
+- Bottom status bar.
+- Floor selector.
+- Layer selector.
+- Drawing scale.
+- Unit selector.
+- Zoom controls.
+
+### Drawing tools
+
+- Select.
+- Multi-select.
+- Wall drawing.
+- Room creation.
+- Door insertion.
+- Window insertion.
+- Staircase insertion.
+- Dimension creation.
+- Text annotation.
+- Line.
+- Polyline.
+- Rectangle.
+- Circle.
+- Arc.
+- Grid.
+- Furniture placement.
+- Copy.
+- Move.
+- Rotate.
+- Mirror.
+- Delete.
+- Offset.
+- Trim.
+- Extend.
+- Measure.
+
+### Wall editing
+
+- Set wall thickness.
+- Set wall height.
+- Select wall type.
+- Move wall.
+- Extend wall.
+- Modify wall endpoints.
+- Connect walls.
+- Split wall.
+- Delete wall.
+- Apply wall material.
+- Display wall dimensions.
+
+### Doors and windows
+
+- Component library.
+- Configurable dimensions.
+- Configurable opening direction.
+- Wall attachment.
+- Position adjustment.
+- Object rotation where appropriate.
+- Type and size properties.
+- Schedule linkage.
+
+### Room tools
+
+- Create room from boundaries.
+- Set room name.
+- Set room type.
+- Set room dimensions.
+- Calculate area.
+- Calculate perimeter.
+- Display room labels.
+- Set room finish metadata.
+- Validate room boundaries.
+
+### Dimensions and annotations
+
+- Linear dimensions.
+- Aligned dimensions.
+- Overall dimensions.
+- Room dimensions.
+- Text notes.
+- Leader lines.
+- Drawing labels.
+- Scale annotations.
+
+### Drawing interaction
+
+- Zoom.
+- Pan.
+- Grid snapping.
+- Endpoint snapping.
+- Intersection snapping.
+- Midpoint snapping.
+- Object selection.
+- Drag and drop.
+- Undo and redo.
+- Keyboard shortcuts.
+- Object properties.
+- Layer visibility.
+- Drawing locking.
+- Autosave.
+
+### Technical rule
+
+Konva.js may render and handle interaction, but Konva's own canvas object tree must not become the authoritative building database.
+
+Store architectural objects in ORVEXA's own domain model and render them into Konva.
+
+Do not depend on a canvas screenshot or Konva serialization as the only saved representation of an architectural project.
+
+### CAD editor acceptance requirements
+
+- Exact dimensions must survive zooming.
+- Editing must preserve geometry precision.
+- Snapping must work consistently.
+- Undo and redo must restore valid model states.
+- The application must not silently distort dimensions.
+- Exported dimensions must match the model.
+- Large drawings must be tested for performance.
+
+---
+
+# PART 8 — MULTI-FLOOR SUPPORT
+
+## 11. Floor management
+
+Support:
+
+- Basement.
+- Ground floor.
+- First floor.
+- Second floor.
+- Third floor.
+- Additional floors.
+- Terrace.
+
+Do not impose a fixed maximum floor count in the product specification.
+
+Actual limits should be determined by geometry validation, system performance and applicable regulations.
+
+### Floor properties
+
+- Floor name.
+- Floor number.
+- Floor elevation.
+- Floor-to-floor height.
+- Slab thickness.
+- Ceiling height.
+- Floor plan model.
+- Floor status.
+- Revision.
+
+### Multi-floor coordination
+
+- Staircase alignment.
+- Lift alignment.
+- Vertical shaft continuity.
+- Structural grid references.
+- Wall alignment.
+- Repeated floor arrangements.
+- Floor-to-floor connections.
+- Terrace relationships.
+- Balcony alignment.
+
+The user must be able to duplicate a floor as a starting point and then edit it independently.
+
+Changes to one floor must not unintentionally overwrite another floor.
+
+---
+
+# PART 9 — 3D BUILDING MODEL
+
+## 12. 3D viewer
+
+The application must generate 3D geometry from the central building model.
+
+### 3D objects
+
+- Walls.
+- Slabs.
+- Roofs.
+- Doors.
+- Windows.
+- Stairs.
+- Landings.
+- Balconies.
+- Railings.
+- Columns.
+- Lift shafts.
+- Parapets.
+- Basic furniture and fixtures.
+
+### Viewer functionality
+
+- Orbit.
+- Pan.
+- Zoom.
+- Front view.
+- Rear view.
+- Left view.
+- Right view.
+- Top view.
+- Isometric view.
+- Floor visibility.
+- Object visibility.
+- Section cut.
+- Model selection.
+- Object property inspection.
+
+### 3D editing
+
+The first release should prioritise editing through structured model properties and the 2D editor.
+
+Advanced direct 3D modelling operations can be introduced later.
+
+3D edits, when supported, must update the central model rather than create disconnected visual objects.
+
+### Rendering
+
+The application may support:
+
+- Materials.
+- Colours.
+- Basic textures.
+- Lighting.
+- Shadows.
+- Camera views.
+
+Photorealistic rendering is an advanced capability, not a requirement for the first functional release.
+
+---
+
+# PART 10 — ELEVATIONS, SECTIONS AND DOCUMENTATION
+
+## 13. Elevation generation
+
+Generate model-derived:
+
+- Front elevation.
+- Rear elevation.
+- Left elevation.
+- Right elevation.
+
+Support:
+
+- Building heights.
+- Floor levels.
+- Openings.
+- Balconies.
+- Roof geometry.
+- Parapets.
+- Dimensions.
+- Annotations.
+- Material references.
+
+AI may suggest façade concepts, but technical elevations must be generated from actual model geometry.
+
+## 14. Section generation
+
+Support:
+
+- User-defined section lines.
+- Vertical building sections.
+- Floor and slab representation.
+- Wall and opening representation.
+- Staircase sections.
+- Level annotations.
+- Vertical dimensions.
+- Section labels.
+
+The section view must remain linked to the building model.
+
+## 15. Drawing sheets
+
+The drawing sheet generator must support:
+
+- Site plan.
+- Floor plans.
+- Terrace plan.
+- Elevations.
+- Sections.
+- Staircase details.
+- Door schedules.
+- Window schedules.
+- Room schedules.
+- Area statements.
+- General notes.
+
+### Title block
+
+Each drawing sheet should support:
+
+- Company name.
+- Company logo.
+- Project name.
+- Client name.
+- Location.
+- Drawing title.
+- Drawing number.
+- Revision number.
+- Drawing date.
+- Scale.
+- Designed by.
+- Checked by.
+- Approved by.
+- Notes.
+
+### Sheet configuration
+
+- A0.
+- A1.
+- A2.
+- A3.
+- A4.
+- Custom sheet dimensions.
+
+Support drawing scale, margins, line weights, text styles and page orientation.
+
+Drawing sheet layouts must be editable and reusable as templates.
+
+---
+
+# PART 11 — INTERIOR AND EXTERIOR DESIGN
+
+## 16. Exterior design
+
+Provide visual design assistance for:
+
+- Modern.
+- Contemporary.
+- Minimalist.
+- Traditional.
+- Premium residential.
+- Tropical residential styles.
+
+Support:
+
+- Paint colours.
+- Wall finishes.
+- Cladding.
+- Stone textures.
+- Glass.
+- Railings.
+- Pergolas.
+- Sunshades.
+- Balcony treatments.
+- Roof finishes.
+- Exterior lighting concepts.
+
+Keep visual concepts separate from technical geometry.
+
+## 17. Interior design
+
+Support:
+
+- Living rooms.
+- Bedrooms.
+- Master bedrooms.
+- Kitchens.
+- Dining rooms.
+- Bathrooms.
+- Pooja rooms.
+- Study rooms.
+- Balconies.
+- Utility rooms.
+
+Features:
+
+- Furniture library.
+- Material library.
+- Flooring selection.
+- Wall finishes.
+- Lighting concepts.
+- False ceiling concepts.
+- Cabinet arrangements.
+- Wardrobes.
+- Bathroom fixtures.
+- Interior camera views.
+
+Furniture placement should be linked to rooms and the central building model.
+
+---
+
+# PART 12 — VALIDATION AND REGULATIONS
+
+## 18. Geometric validation
+
+This is mandatory.
+
+The system must detect:
+
+- Invalid polygons.
+- Self-intersecting boundaries.
+- Overlapping rooms.
+- Disconnected walls.
+- Invalid openings.
+- Doors outside wall boundaries.
+- Windows outside wall boundaries.
+- Rooms outside the building footprint.
+- Inconsistent dimensions.
+- Invalid floor relationships.
+- Missing required objects.
+- Unsupported geometry.
+
+Every validation result must include an explanation and the relevant object references.
+
+## 19. Building regulation engine
+
+The application must use configurable jurisdiction-specific rule datasets.
+
+Possible checks:
+
+- Plot size.
+- Setbacks.
+- Building coverage.
+- Floor Space Index / Floor Area Ratio.
+- Permissible floor area.
+- Building height.
+- Parking.
+- Access.
+- Staircase requirements.
+- Light and ventilation.
+- Fire safety considerations.
+- Other applicable development controls.
+
+### Rule database fields
+
+- Rule identifier.
+- Rule title.
+- Jurisdiction.
+- Building category.
+- Applicability conditions.
+- Rule description.
+- Value.
+- Unit.
+- Validation formula.
+- Official source.
+- Source document reference.
+- Effective date.
+- Expiry or supersession date.
+- Version.
+- Review status.
+- Verified by.
+
+Rules must be versioned.
+
+The application must not silently replace an older rule with a newer one without retaining the original project validation context.
+
+### Validation statuses
+
+- PASS.
+- WARNING.
+- FAIL.
+- NOT CHECKED.
+- NEEDS PROFESSIONAL REVIEW.
+
+A PASS means the design passed the configured automated check. It does not mean the building has received government approval.
+
+Do not claim legal approval, structural safety certification or professional certification from automated checks.
+
+## 20. Vastu assistance
+
+The Vastu module must be configurable and optional.
+
+Support preferences relating to:
+
+- Main entrance.
+- Kitchen.
+- Bedrooms.
+- Pooja room.
+- Staircase.
+- Room orientation.
+- Directional arrangement.
+
+Vastu results must be presented separately from statutory compliance results.
+
+Vastu preferences must not override safety, accessibility, structural or statutory requirements.
+
+---
+
+# PART 13 — QUANTITIES AND ESTIMATION
+
+## 21. Area statements
+
+Calculate:
+
+- Plot area.
+- Building footprint.
+- Floor-wise built-up area.
+- Total built-up area.
+- Room area.
+- Balcony area.
+- Terrace area.
+- Service area.
+- Open-to-sky area.
+- Other configured area categories.
+
+Area definitions must be configurable and documented. Do not mix built-up area, carpet area and other area definitions.
+
+## 22. Preliminary quantity calculations
+
+Support calculations for:
+
+- Wall lengths.
+- Wall surface areas.
+- Floor areas.
+- Slab areas.
+- Door counts.
+- Window counts.
+- Staircase geometry.
+- Basic material quantities.
+
+## 23. Cost estimation
+
+Allow authorised users to configure:
+
+- Material rates.
+- Labour rates.
+- Unit rates.
+- Wastage assumptions.
+- Cost categories.
+- Currency.
+
+Generate:
+
+- Preliminary project estimate.
+- Floor-wise estimates.
+- Material summaries.
+- Labour summaries.
+- Cost comparison between alternatives.
+
+Estimates must show calculation assumptions and date of rates.
+
+Do not present preliminary quantities as certified structural or construction BOQs.
+
+---
+
+# PART 14 — DOCUMENTS AND PROJECT REVISIONS
+
+## 24. Document management
+
+Support:
+
+- PDF.
+- DXF.
+- IFC.
+- PNG.
+- JPG.
+- XLSX.
+- CSV.
+- Supported 3D model formats.
+- Survey documents.
+- Reference documents.
+
+Document categories:
+
+- Client requirements.
+- Site survey.
+- Site photographs.
+- Existing plans.
+- Design alternatives.
+- Working drawings.
+- Approval documents.
+- Revisions.
+- Final deliverables.
+
+### Document features
+
+- Upload.
+- Download.
+- Preview.
+- Rename.
+- Categorise.
+- Version.
+- Archive.
+- Integrity checking.
+- Permission checks.
+
+Use private storage. Project documents must not be publicly accessible through predictable file URLs.
+
+## 25. Existing drawing import
+
+The application should support an assisted import workflow for existing architectural drawings.
+
+### PDF import
+
+- Upload PDF.
+- Identify pages.
+- Extract text where available.
+- Preview each page.
+- Identify drawing titles.
+- Identify dimensions and labels where possible.
+- Allow manual scale calibration.
+- Allow the architect to trace or reconstruct geometry.
+
+### DXF import
+
+- Parse supported DXF entities.
+- Preserve layers where possible.
+- Preserve units where known.
+- Display geometry.
+- Allow selection and correction.
+- Convert supported entities into ORVEXA model objects.
+- Report unsupported entities.
+
+### Import restrictions
+
+Scanned PDF drawings may not contain editable geometry.
+
+The application must not promise perfect automatic conversion of every PDF or image into a fully editable architectural model.
+
+All extracted information must be reviewed before it is accepted as the project's authoritative model.
+
+## 26. Revision management
+
+Every saved design revision must include:
+
+- Revision number.
+- Project ID.
+- Model snapshot.
+- Author.
+- Timestamp.
+- Change description.
+- Validation results.
+- Approval status.
+- Parent revision.
+
+Features:
+
+- Create revision.
+- Compare revisions.
+- Restore revision.
+- View changes.
+- Record comments.
+- Mark approved revision.
+- Lock approved revision against accidental modification.
+
+An approved revision must not be overwritten silently.
+
+---
+
+# PART 15 — EXPORTS
+
+## 27. Export formats
+
+### PDF
+
+Required for:
+
+- Floor plans.
+- Elevations.
+- Sections.
+- Drawing sheets.
+- Schedules.
+- Area statements.
+
+PDF drawings must be vector-based wherever possible, with proper scale and text.
+
+### DXF
+
+Required for:
+
+- Editable floor plans.
+- Site plans.
+- Elevations.
+- Sections.
+- Supported annotations and dimensions.
+
+DXF export must preserve geometry, units, layers and supported object types.
+
+### IFC
+
+Required for:
+
+- Building elements.
+- Floors.
+- Spaces.
+- Walls.
+- Doors.
+- Windows.
+- Slabs.
+- Other supported BIM entities.
+
+### Image exports
+
+- PNG.
+- JPG.
+
+Used for previews and presentations.
+
+### Spreadsheet exports
+
+- Area statements.
+- Room schedules.
+- Door schedules.
+- Window schedules.
+- Preliminary quantities.
+- Cost summaries.
+
+### DWG
+
+DWG is not an initial-release requirement.
+
+The product must not advertise native DWG editing or perfect DWG conversion until an appropriately licensed and tested solution is selected.
+
+---
+
+# PART 16 — AI REQUIREMENTS
+
+## 28. AI assistant architecture
+
+AI must be implemented through a provider-independent service layer.
+
+Possible responsibilities:
+
+- Interpret client requirements.
+- Generate structured design proposals.
+- Explain design alternatives.
+- Suggest room arrangements.
+- Identify possible layout improvements.
+- Assist with drawing interpretation.
+- Suggest interior design concepts.
+- Suggest exterior façade concepts.
+- Explain validation results.
+- Summarise design revisions.
+
+### AI output contract
+
+AI-generated geometry must follow a versioned JSON schema.
+
+Every generated proposal must include:
+
+- Schema version.
+- Project reference.
+- Input assumptions.
+- Units.
+- Floor definitions.
+- Room definitions.
+- Geometry definitions.
+- Openings.
+- Constraints.
+- Warnings.
+- Proposal description.
+
+The backend must validate the schema and geometry before saving or rendering the proposal.
+
+### AI safety and reliability
+
+- Never execute arbitrary code returned by an AI model.
+- Never directly execute AI-generated SQL.
+- Never allow AI to modify database records outside authorised application services.
+- Never treat AI text as a verified building regulation.
+- Never accept invalid geometry without explicit handling.
+- Never claim professional approval.
+- Record AI provider, model, request metadata and generated result where appropriate.
+- Do not send confidential client documents to external AI services without authorised configuration and an appropriate privacy review.
+- Provide a manual design workflow when AI is unavailable.
+
+---
+
+# PART 17 — TECHNICAL ARCHITECTURE
+
+## 29. Recommended technology stack
+
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Frontend | React + TypeScript | Application UI |
+| Build system | Vite | Frontend development/build |
+| UI styling | Tailwind CSS or a consistent component system | Interface styling |
+| 2D rendering | Konva.js + react-konva | Interactive drawing canvas |
+| Geometry core | Custom TypeScript geometry domain | Dimensions and constraints |
+| 3D viewer | Three.js | Building visualisation |
+| Backend | Node.js + Express + TypeScript | API and business logic |
+| Validation | Shared geometry validation services | Model correctness |
+| Database | PostgreSQL | Persistent application data |
+| ORM | Prisma | Database access and migrations |
+| Spatial extension | PostGIS, when required | Site and geographic geometry |
+| BIM processing | IfcOpenShell | IFC processing and conversion |
+| Processing worker | Python | BIM and document processing |
+| Job queue | Redis + BullMQ | Background tasks |
+| File storage | Private filesystem initially | Documents and exports |
+| Reverse proxy | Nginx | HTTPS and routing |
+| Deployment | Docker Compose | Application services |
+| Monitoring | Application logs and health monitoring | Reliability |
+
+### Important implementation decision
+
+Konva.js is only the rendering and interaction layer.
+
+ORVEXA must own the actual geometry model.
+
+Three.js is only the 3D visualisation layer.
+
+ORVEXA must own the building geometry and model relationships.
+
+IfcOpenShell is the BIM/IFC processing foundation.
+
+It does not replace the custom architectural workflow or central model.
+
+## 30. Recommended system architecture
+
+```text
+                         ORVEXA USERS
+                              |
+                              v
+                       NGINX / HTTPS
+                              |
+                              v
+                    REACT + TYPESCRIPT
+                              |
+             +----------------+----------------+
+             |                |                |
+             v                v                v
+        2D EDITOR          3D VIEWER       PROJECT UI
+        Konva.js           Three.js        Dashboard
+             |                |                |
+             +----------------+----------------+
+                              |
+                              v
+                    EXPRESS REST API
+                              |
+        +---------------------+---------------------+
+        |                     |                     |
+        v                     v                     v
+ AUTH & PERMISSIONS     PROJECT SERVICES      MODEL SERVICES
+        |                     |                     |
+        +---------------------+---------------------+
+                              |
+                              v
+                  CENTRAL BUILDING MODEL
+                              |
+             +----------------+----------------+
+             |                |                |
+             v                v                v
+       PostgreSQL        Redis/BullMQ       Private Storage
+       + PostGIS          Job Queue          Documents
+             |                |
+             |                v
+             |         PYTHON WORKER
+             |                |
+             |        +-------+--------+
+             |        |                |
+             |        v                v
+             |    IfcOpenShell    PDF/DXF tools
+             |        |
+             +--------+----------------+
+                      |
+                      v
+             EXPORT AND VALIDATION
+                      |
+                      v
+              PROJECT DELIVERABLES
+```
+
+## 31. Application architecture pattern
+
+Use a modular monolith initially.
+
+Do not start with multiple independent microservices for every module.
+
+Recommended backend modules:
+
+- Authentication.
+- Users.
+- Permissions.
+- Projects.
+- Clients.
+- Site analysis.
+- Requirements.
+- Building models.
+- Floors.
+- Geometry.
+- Components.
+- Drawings.
+- AI.
+- BIM.
+- Validation.
+- Regulations.
+- Documents.
+- Revisions.
+- Exports.
+- Estimation.
+- Audit logs.
+- Settings.
+
+Python should initially operate as a separate processing worker for tasks that require IfcOpenShell and related Python libraries.
+
+Node.js remains the primary application API.
+
+## 32. Geometry architecture
+
+The geometry domain must be independent of the UI framework.
+
+### Geometry object contract
+
+Every geometry object should contain:
+
+- ID.
+- Project ID.
+- Model revision ID.
+- Floor ID where applicable.
+- Object type.
+- Geometry data.
+- Properties.
+- Relationships.
+- Created timestamp.
+- Updated timestamp.
+
+### Geometry engine responsibilities
+
+- Coordinate conversion.
+- Polygon validation.
+- Wall generation.
+- Wall intersections.
+- Room boundary detection.
+- Room area calculation.
+- Opening placement.
+- Snapping.
+- Dimension calculation.
+- Geometry constraints.
+- Object relationships.
+- Model validation.
+- Change propagation.
+
+### Precision
+
+- Store geometry in millimetres.
+- Use appropriate floating-point tolerances.
+- Avoid repeated conversions between display units and model units.
+- Apply explicit rounding only for presentation and export.
+- Preserve original values in model data.
+
+### Performance
+
+- Separate rendering data from domain data.
+- Render only visible floors where practical.
+- Use spatial indexing when model size requires it.
+- Avoid recomputing the entire building after every small edit.
+- Recalculate affected objects and dependencies where possible.
+
+## 33. Database architecture
+
+PostgreSQL is the primary source of truth.
+
+The browser must never become the only place where a project or drawing exists.
+
+### Main tables
+
+| Table | Purpose |
+|---|---|
+| users | Super Admin and Admin accounts |
+| user_sessions | Authentication sessions |
+| projects | Project details |
+| project_assignments | Admin project access |
+| clients | Client details |
+| sites | Site information |
+| site_boundaries | Plot geometry |
+| project_requirements | Client requirements |
+| requirement_versions | Requirement history |
+| building_models | Central model metadata |
+| model_revisions | Immutable model revisions |
+| floors | Floor definitions |
+| building_objects | Walls, rooms, doors and other objects |
+| object_relationships | Object connections |
+| drawing_sheets | Drawing sheet configuration |
+| drawing_templates | Reusable title blocks and layouts |
+| design_alternatives | AI and manual design alternatives |
+| validation_runs | Validation execution history |
+| validation_results | Individual validation findings |
+| regulation_sets | Rule datasets |
+| regulation_rules | Individual rules |
+| documents | Document metadata |
+| document_versions | Document history |
+| export_jobs | Export job status |
+| exports | Generated output metadata |
+| ai_requests | AI operation metadata |
+| project_comments | Review comments |
+| project_activity | Project history |
+| audit_logs | Security and privileged activity |
+| material_library | Materials |
+| component_library | Reusable architectural components |
+| estimation_rates | Cost and quantity rates |
+| system_settings | Application settings |
+
+### Data modelling principles
+
+- Use relational tables for important entities.
+- Use JSONB for versioned structured geometry snapshots and flexible model properties where appropriate.
+- Use foreign keys.
+- Add indexes to project and revision queries.
+- Use transactions for model updates.
+- Use database migrations.
+- Preserve model revision history.
+- Never use localStorage as the production database.
+- Never overwrite approved project revisions without creating a new revision.
+
+### Model storage recommendation
+
+Use normalized data for frequently queried entities such as users, projects, floors, documents and revisions.
+
+Use versioned JSONB model snapshots for efficient storage and recovery of complex building geometry.
+
+The exact split between normalized objects and snapshots should be benchmarked before finalising the database schema.
+
+## 34. API architecture
+
+Use REST APIs with versioning.
+
+Base route:
+
+`/api/v1`
+
+### Authentication
+
+```text
+POST   /auth/login
+POST   /auth/logout
+GET    /auth/me
+POST   /auth/refresh
+```
+
+### Users
+
+```text
+GET    /users
+POST   /users
+GET    /users/:id
+PATCH  /users/:id
+PATCH  /users/:id/status
+```
+
+Only the Super Admin may use administrative user-management operations.
+
+### Projects
+
+```text
+GET    /projects
+POST   /projects
+GET    /projects/:projectId
+PATCH  /projects/:projectId
+DELETE /projects/:projectId
+POST   /projects/:projectId/archive
+POST   /projects/:projectId/restore
+```
+
+Deletion must use controlled soft-delete or archival policies, with permanent deletion restricted and audited.
+
+### Requirements and site
+
+```text
+GET    /projects/:projectId/requirements
+PUT    /projects/:projectId/requirements
+GET    /projects/:projectId/site
+PUT    /projects/:projectId/site
+POST   /projects/:projectId/site/analyse
+```
+
+### Building model
+
+```text
+GET    /projects/:projectId/model
+POST   /projects/:projectId/model
+GET    /projects/:projectId/model/revisions
+POST   /projects/:projectId/model/revisions
+GET    /projects/:projectId/model/revisions/:revisionId
+POST   /projects/:projectId/model/validate
+```
+
+### Floors
+
+```text
+GET    /projects/:projectId/floors
+POST   /projects/:projectId/floors
+PATCH  /projects/:projectId/floors/:floorId
+DELETE /projects/:projectId/floors/:floorId
+```
+
+### Design generation
+
+```text
+POST   /projects/:projectId/design/generate
+GET    /projects/:projectId/design/alternatives
+GET    /projects/:projectId/design/alternatives/:id
+POST   /projects/:projectId/design/alternatives/:id/apply
+```
+
+### Documents
+
+```text
+POST   /projects/:projectId/documents
+GET    /projects/:projectId/documents
+GET    /projects/:projectId/documents/:documentId
+DELETE /projects/:projectId/documents/:documentId
+```
+
+### Exports
+
+```text
+POST   /projects/:projectId/exports
+GET    /projects/:projectId/exports
+GET    /projects/:projectId/exports/:exportId
+GET    /projects/:projectId/exports/:exportId/download
+```
+
+### Validation
+
+```text
+POST   /projects/:projectId/validation/run
+GET    /projects/:projectId/validation
+GET    /projects/:projectId/validation/:runId
+```
+
+Long-running generation and export operations should return job identifiers. The frontend should track job status instead of waiting for long HTTP requests.
+
+## 35. Background processing
+
+Use background jobs for:
+
+- IFC generation.
+- IFC conversion.
+- Large PDF generation.
+- Large DXF imports.
+- Complex geometry processing.
+- Drawing-sheet generation.
+- AI design generation.
+- Bulk validation.
+- Large document processing.
+
+Job statuses:
+
+- Queued.
+- Processing.
+- Completed.
+- Failed.
+- Cancelled.
+
+Every job must record:
+
+- Job ID.
+- Project ID.
+- User ID.
+- Job type.
+- Input reference.
+- Output reference.
+- Start time.
+- End time.
+- Error details.
+- Retry count.
+
+Failed jobs must be inspectable and retryable by authorised users.
+
+---
+
+# PART 18 — FILE STORAGE AND DEPLOYMENT
+
+## 36. File storage
+
+Initial production storage should be private server storage.
+
+Suggested structure:
+
+```text
+storage/
+├── projects/
+│   └── {project-id}/
+│       ├── uploads/
+│       ├── references/
+│       ├── site/
+│       ├── models/
+│       ├── revisions/
+│       ├── drawings/
+│       ├── exports/
+│       └── previews/
+├── templates/
+├── materials/
+└── temporary/
+```
+
+Store file metadata in PostgreSQL.
+
+File metadata should include:
+
+- File ID.
+- Project ID.
+- Original name.
+- Storage key.
+- MIME type.
+- Size.
+- SHA-256 hash.
+- Uploaded by.
+- Upload timestamp.
+- Version.
+- Document category.
+
+Never use a user-supplied filename directly as a filesystem path.
+
+## 37. Deployment
+
+Use Docker Compose.
+
+Recommended services:
+
+```text
+frontend
+backend
+postgres
+redis
+python-worker
+nginx
+```
+
+The frontend and backend may be deployed together or separately behind Nginx.
+
+### Production requirements
+
+- HTTPS.
+- Environment-based configuration.
+- Secure secrets.
+- Database migrations.
+- Health checks.
+- Restart policies.
+- Private file storage.
+- Scheduled backups.
+- Backup retention.
+- Restore testing.
+- Error monitoring.
+- Log rotation.
+- Resource monitoring.
+
+### Backup requirements
+
+Back up:
+
+1. PostgreSQL database.
+2. Project documents.
+3. Building model files.
+4. Drawing templates.
+5. Material and component libraries.
+6. Application configuration required for recovery.
+
+Database backups and file backups must be coordinated so that document metadata does not point to missing files.
+
+A backup is not considered reliable until a restore test succeeds.
+
+---
+
+# PART 19 — SECURITY AND DATA GOVERNANCE
+
+## 38. Security requirements
+
+- Passwords must be securely hashed.
+- Use HTTPS.
+- Use secure session handling.
+- Validate all API inputs.
+- Prevent SQL injection.
+- Prevent path traversal.
+- Prevent insecure direct object references.
+- Restrict file access by project permissions.
+- Scan or validate uploaded files where appropriate.
+- Apply file-size limits.
+- Protect against malicious document uploads.
+- Rate-limit sensitive endpoints.
+- Maintain audit logs.
+- Protect secrets from source control.
+- Restrict database access.
+- Encrypt backups where appropriate.
+
+### Audit events
+
+Record:
+
+- Login attempts.
+- Account activation/deactivation.
+- Project creation.
+- Project deletion/archive.
+- Permission changes.
+- Model changes.
+- Revision creation.
+- Approval changes.
+- File uploads and deletions.
+- Exports.
+- Regulation changes.
+- AI operations.
+- Application configuration changes.
+
+Audit records must not be editable through normal Admin operations.
+
+---
+
+# PART 20 — NON-FUNCTIONAL REQUIREMENTS
+
+## 39. Performance
+
+The platform should be designed for the expected internal team and future growth.
+
+The previously discussed 300 projects per month is a capacity planning estimate, not a product limit.
+
+Required performance principles:
+
+- Efficient project loading.
+- Lazy loading of large drawing data.
+- Floor-level rendering.
+- Background processing for heavy jobs.
+- Database indexing.
+- Efficient geometry updates.
+- File streaming for large downloads.
+- Paginated project lists.
+- Cached reusable library data.
+- Avoid unnecessary full-model recomputation.
+
+Performance must be measured using representative project files, including the five-level Nagendran reference project.
+
+## 40. Reliability
+
+- No silent data loss.
+- Autosave with visible status.
+- Recovery from failed edits.
+- Transactional model updates.
+- Export job retry handling.
+- Backup verification.
+- Error reporting.
+- Revision recovery.
+- Controlled deletion.
+
+Autosave must save to the backend. Browser storage may be used as a temporary recovery buffer, but it must not become the authoritative production store.
+
+## 41. Browser compatibility
+
+Initial target:
+
+- Latest stable Chrome.
+- Latest stable Edge.
+
+The application should use a desktop-first interface because accurate architectural editing requires a sufficiently large screen.
+
+Tablet support can be introduced after the desktop drawing workflow is stable.
+
+---
+
+# PART 21 — TESTING AND ACCEPTANCE CRITERIA
+
+## 42. Testing requirements
+
+### Unit tests
+
+- Unit conversion.
+- Geometry calculations.
+- Wall generation.
+- Room area.
+- Polygon validation.
+- Opening placement.
+- Dimension calculations.
+- Permission checks.
+- Validation rules.
+
+### Integration tests
+
+- API and database.
+- Model save and load.
+- Revision creation.
+- Model restoration.
+- File upload.
+- File download.
+- Background job processing.
+- PDF export.
+- DXF export.
+- IFC export.
+
+### End-to-end tests
+
+- Login.
+- Create project.
+- Enter site dimensions.
+- Create floors.
+- Generate or manually draw a plan.
+- Edit walls.
+- Insert doors and windows.
+- Save model.
+- Reload project.
+- Generate 3D model.
+- Generate drawing sheets.
+- Run validation.
+- Export deliverables.
+
+### Geometry regression tests
+
+Maintain a fixed set of test models.
+
+After every geometry-engine change, verify that:
+
+- Dimensions remain correct.
+- Areas remain correct.
+- Wall connections remain valid.
+- Door and window relationships remain valid.
+- Exported geometry matches the model.
+- Existing saved models can still be loaded.
+
+## 43. Reference project acceptance test
+
+Use the Nagendran, Avadi drawing set as one internal benchmark.
+
+The reference contains ground floor, first floor, second floor, third floor and terrace drawings.
+
+The system should be tested for:
+
+- Five-level project representation.
+- Floor-by-floor drawing management.
+- Room labels and dimensions.
+- Staircase and lift coordination.
+- Site and building area statements.
+- 3D model generation.
+- Elevation generation.
+- Section generation.
+- Drawing-sheet generation.
+- PDF export.
+- DXF export.
+- Revision management.
+
+The uploaded reference drawings should be treated as a test input, not as proof that every dimension or hidden geometric relationship has already been reconstructed.
+
+All imported geometry must be checked against the source drawings.
+
+## 44. Definition of Done
+
+A feature is not complete merely because the screen exists.
+
+It is complete only when:
+
+1. The UI works.
+2. The API works.
+3. Data is saved in PostgreSQL.
+4. Permissions are enforced.
+5. Validation is implemented.
+6. Error handling is implemented.
+7. Tests pass.
+8. The feature works with realistic project data.
+9. The feature survives reload and revision recovery.
+10. Documentation is updated.
+
+---
+
+# PART 22 — DEVELOPMENT ROADMAP
+
+## 45. Phase 1: Application foundation
+
+- Project repository.
+- React application.
+- Express API.
+- PostgreSQL.
+- Prisma migrations.
+- Authentication.
+- Super Admin.
+- Admin management.
+- Project management.
+- File storage.
+- Audit logs.
+- Deployment.
+
+**Milestone:** Secure internal project-management application.
+
+## 46. Phase 2: Architectural data foundation
+
+- Site input.
+- Unit system.
+- Plot geometry.
+- Floor management.
+- Building model schema.
+- Geometry engine.
+- Object relationships.
+- Model persistence.
+- Revision system.
+
+**Milestone:** Reliable structured architectural building model.
+
+## 47. Phase 3: Browser-based 2D editor
+
+- Canvas workspace.
+- Drawing tools.
+- Wall creation.
+- Room creation.
+- Doors and windows.
+- Dimensions.
+- Snapping.
+- Layers.
+- Object properties.
+- Undo/redo.
+- Autosave.
+- PDF and DXF export.
+
+**Milestone:** Architects can create and edit real residential floor plans in the browser.
+
+## 48. Phase 4: Multi-floor and 3D
+
+- Floor coordination.
+- Staircase relationships.
+- Lift shafts.
+- 3D generation.
+- 3D viewer.
+- Elevations.
+- Sections.
+- IFC generation.
+
+**Milestone:** Coordinated multi-floor architectural model and visualisation.
+
+## 49. Phase 5: AI-assisted design
+
+- Requirement interpretation.
+- Structured design generation.
+- Alternative generation.
+- Geometry validation.
+- Design assistant.
+- Drawing import assistance.
+- AI-assisted revisions.
+
+**Milestone:** AI can propose editable designs that pass the model's technical validation.
+
+## 50. Phase 6: Professional documentation
+
+- Drawing sheets.
+- Title blocks.
+- Schedules.
+- Area statements.
+- Revision comparisons.
+- Validation reports.
+- Preliminary estimation.
+
+**Milestone:** Professional architectural documentation workflow.
+
+## 51. Phase 7: Advanced capabilities
+
+- Interior design.
+- Exterior concepts.
+- Vastu assistance.
+- Jurisdiction-specific regulation datasets.
+- Advanced cost estimation.
+- Client review portal, if later approved.
+- Additional building categories, if later approved.
+
+**Milestone:** Advanced architectural design platform.
+
+---
+
+# PART 23 — EXPLICITLY OUT OF SCOPE FOR INITIAL RELEASE
+
+The following must not delay the initial product:
+
+- Native DWG editing.
+- Automatic structural engineering.
+- Automatic reinforcement detailing.
+- Full MEP engineering.
+- Automatic government approval.
+- Guaranteed legal compliance.
+- Construction execution management.
+- Contractor marketplace.
+- Public SaaS registration.
+- External company tenancy.
+- Mobile-native CAD editor.
+- Photorealistic AI video generation.
+
+These may be separate future modules.
+
+---
+
+# PART 24 — REPOSITORY AND FOLDER ARCHITECTURE
+
+## 52. Recommended monorepo structure
+
+```text
+orvexa-architectural-platform/
+│
+├── apps/
+│   ├── web/
+│   │   ├── public/
+│   │   └── src/
+│   │       ├── app/
+│   │       ├── assets/
+│   │       ├── components/
+│   │       ├── features/
+│   │       │   ├── auth/
+│   │       │   ├── dashboard/
+│   │       │   ├── users/
+│   │       │   ├── projects/
+│   │       │   ├── requirements/
+│   │       │   ├── site-analysis/
+│   │       │   ├── design-generation/
+│   │       │   ├── cad-editor/
+│   │       │   ├── building-model/
+│   │       │   ├── floors/
+│   │       │   ├── viewer-3d/
+│   │       │   ├── elevations/
+│   │       │   ├── sections/
+│   │       │   ├── interior-design/
+│   │       │   ├── validation/
+│   │       │   ├── documents/
+│   │       │   ├── revisions/
+│   │       │   ├── estimation/
+│   │       │   ├── exports/
+│   │       │   └── settings/
+│   │       ├── hooks/
+│   │       ├── layouts/
+│   │       ├── lib/
+│   │       ├── routes/
+│   │       ├── services/
+│   │       ├── stores/
+│   │       ├── styles/
+│   │       ├── types/
+│   │       └── utils/
+│   │
+│   ├── api/
+│   │   └── src/
+│   │       ├── config/
+│   │       ├── middleware/
+│   │       ├── modules/
+│   │       │   ├── auth/
+│   │       │   ├── users/
+│   │       │   ├── projects/
+│   │       │   ├── clients/
+│   │       │   ├── requirements/
+│   │       │   ├── sites/
+│   │       │   ├── models/
+│   │       │   ├── floors/
+│   │       │   ├── geometry/
+│   │       │   ├── design/
+│   │       │   ├── documents/
+│   │       │   ├── validation/
+│   │       │   ├── regulations/
+│   │       │   ├── revisions/
+│   │       │   ├── exports/
+│   │       │   ├── estimation/
+│   │       │   ├── ai/
+│   │       │   ├── audit/
+│   │       │   └── settings/
+│   │       ├── jobs/
+│   │       ├── queues/
+│   │       ├── services/
+│   │       ├── utils/
+│   │       ├── app.ts
+│   │       └── server.ts
+│   │
+│   └── bim-worker/
+│       ├── app/
+│       │   ├── ifc/
+│       │   ├── geometry/
+│       │   ├── drawings/
+│       │   ├── imports/
+│       │   ├── exports/
+│       │   ├── validation/
+│       │   ├── jobs/
+│       │   └── main.py
+│       └── tests/
+│
+├── packages/
+│   ├── shared-types/
+│   ├── api-contracts/
+│   ├── geometry-core/
+│   │   ├── coordinates/
+│   │   ├── primitives/
+│   │   ├── polygons/
+│   │   ├── walls/
+│   │   ├── rooms/
+│   │   ├── openings/
+│   │   ├── dimensions/
+│   │   ├── constraints/
+│   │   ├── validation/
+│   │   └── tests/
+│   ├── building-model/
+│   ├── drawing-engine/
+│   ├── units/
+│   └── config/
+│
+├── prisma/
+│   ├── schema.prisma
+│   ├── migrations/
+│   └── seed/
+│
+├── storage/
+│   └── .gitkeep
+│
+├── templates/
+│   ├── drawing-sheets/
+│   ├── title-blocks/
+│   └── reports/
+│
+├── infrastructure/
+│   ├── docker/
+│   ├── nginx/
+│   ├── scripts/
+│   ├── backups/
+│   └── monitoring/
+│
+├── docs/
+│   ├── product/
+│   ├── architecture/
+│   ├── api/
+│   ├── database/
+│   ├── geometry/
+│   ├── drawing-standards/
+│   ├── regulations/
+│   ├── security/
+│   ├── deployment/
+│   └── testing/
+│
+├── tests/
+│   ├── integration/
+│   ├── e2e/
+│   ├── fixtures/
+│   └── regression/
+│
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+├── package.json
+├── pnpm-workspace.yaml
+├── tsconfig.base.json
+└── README.md
+```
+
+## 53. Folder architecture rules
+
+1. Keep frontend, backend and BIM processing separated.
+2. Keep shared geometry logic outside UI components.
+3. Do not put all business logic inside Express controllers.
+4. Controllers must validate requests and call services.
+5. Services must contain business logic.
+6. Repositories must manage database operations.
+7. Geometry functions must be independently testable.
+8. Drawing rendering must not own permanent model data.
+9. AI integrations must be provider-independent.
+10. File storage must be private.
+11. Every database change must have a migration.
+12. Every feature must have tests.
+13. Never commit production secrets.
+14. Never commit project client files to Git.
+15. Keep API contracts versioned.
+16. Maintain documentation for geometry and model schema changes.
+
+---
+
+# PART 25 — PROJECT SUCCESS CRITERIA
+
+## 54. Product success
+
+The first production version is successful when ORVEXA's internal team can:
+
+1. Log in securely.
+2. Create and manage residential projects.
+3. Record client and site requirements.
+4. Create accurate plot geometry.
+5. Create a structured multi-floor building model.
+6. Create and edit floor plans in the browser.
+7. Save and recover model revisions.
+8. Generate a corresponding 3D model.
+9. Generate supported elevations and sections.
+10. Produce professional drawing sheets.
+11. Validate geometry.
+12. Export usable PDF and DXF files.
+13. Generate and inspect IFC files.
+14. Manage all project documents.
+15. Work without depending on external desktop CAD software for normal editing.
+
+AI-generated design alternatives, advanced visualisation and automated regulatory checks should be introduced progressively and must meet their own acceptance criteria.
+
+---
+
+# FINAL PRODUCT DECISION
+
+ORVEXA will build an internal, browser-based residential architectural design and documentation platform using a custom structured building model, a dimension-aware 2D editor, a 3D viewer and open-source BIM processing tools.
+
+The platform will be architect-controlled, revision-aware, secure and designed for future expansion.
+
+**The central engineering priority is the building geometry and model engine.** All other major architectural features must derive from that foundation.
+
+**The initial release is not a complete replacement for Revit or AutoCAD.** It is a focused internal architectural workflow platform that will progressively develop professional CAD and BIM capabilities.

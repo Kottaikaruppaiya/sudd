@@ -1,0 +1,1782 @@
+# MASTER DEVELOPMENT PROMPT
+# AI-POWERED ARCHITECTURAL PLANNING, FLOOR PLAN GENERATION & CAD PLATFORM
+
+You are acting as a **Principal Software Architect, Senior Full-Stack Engineer, Computational Geometry Engineer, CAD Application Developer, AI Engineer, Database Architect, and QA Engineer**.
+
+Your responsibility is to design and build a complete, modular, scalable, production-oriented web application for residential architectural planning.
+
+Do not create only a landing page, dashboard mockup, or static demonstration.
+
+Build a functional application with real frontend components, backend APIs, database persistence, geometry calculations, drawing editing, background processing, validation, and export functionality.
+
+Do not pretend a feature is implemented when it is only a placeholder.
+
+When a capability requires an external service, SDK, API key, licensed library, or professional verification, clearly identify the dependency and implement the appropriate integration interface.
+
+---
+
+# PART 1 — PRODUCT IDENTITY
+
+## 1.1 Product
+
+**Product:** AI-Powered Architectural Planning and CAD Platform
+
+**Product Owner:** ORVEXA Technologies
+
+**Initial Market:** Tamil Nadu, India
+
+**Expansion:** Other Indian states.
+
+## 1.2 Product Objective
+
+Create a web application that allows users to:
+
+1. Enter land and plot dimensions.
+2. Draw rectangular and irregular plot boundaries.
+3. Identify surrounding roads and neighboring buildings.
+4. Specify north direction.
+5. Enter residential building requirements.
+6. Select the number of floors.
+7. Specify room dimensions and room requirements.
+8. Apply Vastu Shastra preferences.
+9. Analyze natural light and ventilation.
+10. Analyze drainage and rainwater-management possibilities.
+11. Calculate applicable building setbacks.
+12. Generate up to five alternative 2D residential floor plans.
+13. Compare generated designs.
+14. Edit generated designs using a CAD-style editor.
+15. Validate the geometry and applicable building rules.
+16. Generate floor plans, elevations, and sections.
+17. Export architectural drawings in PDF and DXF.
+18. Support future DWG interoperability.
+
+The system must prioritize dimensional accuracy, practical architectural layouts, regulatory transparency, and professional usability.
+
+---
+
+# PART 2 — NON-NEGOTIABLE DEVELOPMENT RULES
+
+Follow these rules throughout the project.
+
+## 2.1 Build a Real Application
+
+Do not generate a frontend-only mockup.
+
+Do not use fake project data as the permanent application database.
+
+Do not use localStorage as the primary database.
+
+Do not hardcode generated floor plans.
+
+Do not display fake AI generation results.
+
+Do not create buttons that do nothing.
+
+Do not create a fake CAD editor that only displays an image.
+
+Every implemented feature must have a working interaction and appropriate persistence.
+
+## 2.2 Architecture Separation
+
+Keep the following responsibilities separate:
+
+- Frontend presentation.
+- Backend API.
+- Authentication and authorization.
+- Database.
+- Geometry engine.
+- Regulatory engine.
+- AI design-generation service.
+- Site-analysis engine.
+- CAD drawing editor.
+- Export engine.
+- Background job processing.
+- File storage.
+
+Do not put the entire application into one large React component.
+
+Do not mix regulatory calculations with AI-generated text.
+
+Do not allow an LLM to determine exact measurements or final legal compliance.
+
+## 2.3 Data Integrity
+
+PostgreSQL must be the source of truth.
+
+All important project data must persist in the database.
+
+Drawing geometry must be stored in a structured and versionable format.
+
+Uploaded and generated files must be stored in private file storage.
+
+Every project must be independent.
+
+Every drawing modification must be saveable as a new revision.
+
+## 2.4 Honest Feature Status
+
+For each module, distinguish:
+
+- Fully implemented.
+- Partially implemented.
+- Awaiting external integration.
+- Awaiting regulatory verification.
+- Not implemented.
+
+Never label a feature as completed when it is only a UI demonstration.
+
+---
+
+# PART 3 — TECHNICAL ARCHITECTURE
+
+Use the following architecture unless a specific technical incompatibility is identified. Explain any proposed change before making it.
+
+## 3.1 Frontend
+
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- shadcn/ui.
+- React Router.
+- TanStack Query.
+- React Hook Form.
+- Zod.
+- SVG-based interactive drawing editor initially.
+
+The frontend must be responsive and optimized for desktop architectural workflows.
+
+Mobile devices should support project viewing and basic project management. Full CAD editing should be optimized for desktop.
+
+## 3.2 Backend
+
+- Node.js.
+- TypeScript.
+- Express.js.
+- REST API.
+- Zod request validation.
+- Prisma ORM.
+
+Use modular backend architecture.
+
+Recommended structure:
+
+backend/
+  src/
+    config/
+    modules/
+      auth/
+      users/
+      roles/
+      projects/
+      plots/
+      site-analysis/
+      requirements/
+      floors/
+      rooms/
+      designs/
+      geometry/
+      regulations/
+      vastu/
+      validation/
+      cad/
+      exports/
+      files/
+      notifications/
+      jobs/
+      admin/
+      monitoring/
+    middleware/
+    shared/
+    utils/
+    app.ts
+    server.ts
+
+Each module should have clearly separated:
+
+- Routes.
+- Controllers.
+- Services.
+- Repositories.
+- Schemas.
+- Types.
+- Tests.
+
+Use dependency injection or a clear service-composition pattern where appropriate.
+
+## 3.3 Database
+
+- PostgreSQL.
+- PostGIS.
+- Prisma ORM.
+
+Use migrations.
+
+Use UUID primary keys.
+
+Use appropriate indexes.
+
+Use transactions for multi-step data modifications.
+
+Use PostGIS geometry types for spatial data where appropriate.
+
+Store all dimensions with an explicit unit system and use a canonical internal unit for geometry calculations.
+
+Recommended canonical geometry unit: millimetres.
+
+Use decimal-safe handling where necessary. Do not rely on ordinary floating-point arithmetic alone for legal or dimensional validation.
+
+## 3.4 Background Jobs
+
+Use:
+
+- Redis.
+- BullMQ.
+
+Background processing must support:
+
+- AI design generation.
+- Geometry validation.
+- Multiple design alternatives.
+- PDF exports.
+- DXF exports.
+- Large drawing processing.
+- Batch revalidation.
+
+Each job must have:
+
+- Job ID.
+- Project ID.
+- Job type.
+- Status.
+- Progress.
+- Started timestamp.
+- Completed timestamp.
+- Error details.
+- Retry information.
+
+## 3.5 Geometry Engine
+
+Create a dedicated geometry module.
+
+Use suitable geometry libraries such as:
+
+- JSTS.
+- Robust polygon operations.
+- A reliable polygon-clipping implementation.
+- OR-Tools for constraint optimization where appropriate.
+
+The exact library selection must be verified for the required operations and licensing.
+
+The geometry engine must handle:
+
+- Points.
+- Lines.
+- Polylines.
+- Polygons.
+- Polygon validation.
+- Polygon intersections.
+- Polygon offsets.
+- Setback boundaries.
+- Buildable envelopes.
+- Wall geometry.
+- Room boundaries.
+- Area calculations.
+- Distance calculations.
+- Collision detection.
+- Geometric constraints.
+
+Do not allow AI to calculate or invent exact coordinates.
+
+## 3.6 AI Service
+
+Create an independent AI service.
+
+AI provider integration must be configurable.
+
+Support environment-based configuration for the selected model and API credentials.
+
+Use structured JSON responses with schema validation.
+
+AI responsibilities:
+
+- Understand user requirements.
+- Convert natural language into structured requirements.
+- Suggest room arrangements.
+- Generate layout proposals within supplied constraints.
+- Explain alternative designs.
+- Suggest design improvements.
+
+The AI must not be responsible for:
+
+- Final setback calculations.
+- Exact dimension calculations.
+- Polygon validity.
+- Legal compliance certification.
+- Structural safety certification.
+
+The deterministic geometry and regulatory engines must independently evaluate AI-generated candidates.
+
+## 3.7 File Storage
+
+Use private file storage.
+
+For initial deployment, a private filesystem can be used.
+
+Design an abstraction that allows migration to object storage later.
+
+Requirements:
+
+- Secure upload.
+- Secure download.
+- File metadata.
+- File versioning.
+- File access authorization.
+- Backup integration.
+- Integrity verification.
+
+Never expose private storage paths directly to unauthorized users.
+
+---
+
+# PART 4 — USER ROLES AND PERMISSIONS
+
+Implement role-based access control.
+
+## 4.1 Initial Roles
+
+### Super Admin
+
+Exactly one initial Super Admin account.
+
+Permissions:
+
+- Full application access.
+- Create Admin accounts.
+- Edit Admin accounts.
+- Activate Admin accounts.
+- Deactivate Admin accounts.
+- Reset Admin access.
+- View all projects.
+- Create projects.
+- Assign projects.
+- Reassign projects.
+- Manage regulatory rules.
+- Manage system settings.
+- Monitor usage.
+- Manage AI configuration.
+- View storage and server status.
+
+### Admin
+
+Support five additional Admin accounts.
+
+Permissions:
+
+- Login.
+- Create projects.
+- View permitted projects.
+- Edit permitted projects.
+- Enter plot information.
+- Run site analysis.
+- Generate designs.
+- Edit CAD drawings.
+- Run validation.
+- Export files.
+- Manage project status.
+
+Restrictions:
+
+- Cannot create Admin accounts.
+- Cannot deactivate Admin accounts.
+- Cannot change Super Admin permissions.
+- Cannot modify restricted system settings.
+
+## 4.2 Future Roles
+
+Design the permission architecture to support future:
+
+- Customer.
+- Architect.
+- Civil Engineer.
+- Professional Firm.
+
+Do not make the initial implementation dependent on these future roles.
+
+## 4.3 Project Capacity
+
+Expected average workload: approximately 300 new projects per month.
+
+This is not a monthly project limit.
+
+Implement unlimited project creation at the application level.
+
+Do not hardcode a monthly project quota.
+
+Monitor actual database, storage, CPU, memory, and AI usage.
+
+---
+
+# PART 5 — MAIN APPLICATION MODULES
+
+Build the following modules.
+
+## MODULE 1: AUTHENTICATION
+
+Features:
+
+- Login.
+- Logout.
+- Password hashing.
+- Session management.
+- Password reset.
+- Protected routes.
+- Role-based authorization.
+- Account activation and deactivation.
+
+Use secure authentication practices.
+
+Validate all protected requests on the backend.
+
+## MODULE 2: ADMIN DASHBOARD
+
+Create a professional architectural application dashboard.
+
+Display:
+
+- Total projects.
+- Projects created this month.
+- Projects in progress.
+- Projects awaiting validation.
+- Completed projects.
+- Recent projects.
+- Admin workload.
+- Background job status.
+- Storage usage.
+- System health.
+
+Provide working navigation.
+
+## MODULE 3: PROJECT MANAGEMENT
+
+Features:
+
+- Create project.
+- Edit project.
+- View project.
+- Delete or archive project according to permissions and retention policy.
+- Search.
+- Filter.
+- Sort.
+- Assign Admin.
+- Change status.
+- Duplicate project.
+- Restore archived project.
+- View project revisions.
+
+Project fields:
+
+- Project name.
+- Project ID.
+- Location.
+- State.
+- District.
+- Local authority, if known.
+- Building type.
+- Project status.
+- Assigned Admin.
+- Created date.
+- Updated date.
+
+## MODULE 4: PLOT AND LAND INPUT
+
+Create a complete plot input module.
+
+Support:
+
+- Rectangular plots.
+- Square plots.
+- Trapezoidal plots.
+- Irregular polygon plots.
+- User-defined polygon plots.
+
+Accept dimensions in:
+
+- Feet.
+- Inches.
+- Metres.
+- Centimetres.
+
+Allow entry of:
+
+- Front width.
+- Rear width.
+- Left length.
+- Right length.
+- Individual side lengths.
+- Plot area.
+- Boundary coordinates.
+
+Create a visual plot editor.
+
+Users must be able to:
+
+- Draw boundaries.
+- Add vertices.
+- Move vertices.
+- Remove vertices.
+- Edit exact dimensions.
+- Rotate the plot.
+- Set north direction.
+- Zoom.
+- Pan.
+- Undo.
+- Redo.
+
+Show calculated plot area.
+
+Detect:
+
+- Invalid polygons.
+- Self-intersections.
+- Missing boundaries.
+- Impossible dimensions.
+- Inconsistent side lengths.
+
+Do not silently alter user-entered dimensions.
+
+## MODULE 5: ROAD AND NEIGHBOR ANALYSIS
+
+Allow each plot side to be classified as:
+
+- Public road.
+- Private road.
+- Neighboring building.
+- Vacant land.
+- Open land.
+- Water body.
+- Other.
+
+For roads, allow:
+
+- Road width.
+- Road direction.
+- Road level.
+- Roadside drainage.
+- Access information.
+
+For neighboring buildings, allow:
+
+- Building presence.
+- Estimated height.
+- Distance from boundary.
+- Known obstructions.
+- Window locations, if known.
+
+Support corner plots and multiple road-facing boundaries.
+
+## MODULE 6: BUILDING REQUIREMENTS
+
+Allow users to define:
+
+- Building type.
+- Number of floors.
+- Floor configuration.
+- Number of bedrooms.
+- Number of bathrooms.
+- Living room.
+- Dining room.
+- Kitchen.
+- Pooja room.
+- Study room.
+- Home office.
+- Store room.
+- Utility room.
+- Balcony.
+- Terrace.
+- Parking.
+- Staircase.
+- Lift.
+- Open-to-sky courtyard.
+- Light well.
+- Laundry area.
+
+For each room, support:
+
+- Required quantity.
+- Preferred dimensions.
+- Minimum dimensions.
+- Preferred orientation.
+- Adjacency requirements.
+- Mandatory or optional status.
+
+Support ground floor and additional floors up to the configured maximum of five.
+
+IMPORTANT: Make the interpretation configurable so the product owner can choose between five total storeys and ground plus five upper floors.
+
+Different floors may have different layouts.
+
+## MODULE 7: VASTU ENGINE
+
+Implement Vastu as a configurable preference engine.
+
+Support:
+
+- Main entrance direction.
+- Kitchen location.
+- Master bedroom location.
+- Pooja room location.
+- Living room location.
+- Staircase location.
+- Bathroom location.
+- Water-source location.
+- North-east and south-west zone preferences.
+
+Display:
+
+- Satisfied preferences.
+- Unsatisfied preferences.
+- Conflicts.
+- Suggested improvements.
+
+Allow users to enable or disable individual preferences.
+
+Do not classify Vastu preferences as legal regulations.
+
+Do not allow Vastu requirements to override mandatory geometric or regulatory constraints.
+
+## MODULE 8: REGULATORY RULE ENGINE
+
+Create a versioned, configurable regulatory engine.
+
+Initial geographic scope: Tamil Nadu.
+
+Future geographic scope: Other Indian states.
+
+Rule categories should include:
+
+- Front setback.
+- Rear setback.
+- Side setbacks.
+- Road width.
+- Plot area.
+- Ground coverage.
+- Floor Space Index / Floor Area Ratio, as applicable.
+- Building height.
+- Permitted floors.
+- Building usage.
+- Parking.
+- Access.
+- Other applicable requirements.
+
+Every regulatory rule must include:
+
+- Rule ID.
+- State.
+- Local authority.
+- Jurisdiction.
+- Building category.
+- Plot category.
+- Applicability conditions.
+- Calculation formula or value.
+- Effective date.
+- Source document.
+- Version.
+- Verification status.
+- Reviewer.
+- Notes.
+
+Do not invent Tamil Nadu regulatory values.
+
+Do not assume one rule applies to every location.
+
+When verified rules are not available, display:
+
+"Regulatory rule not configured or not verified for this project."
+
+Super Admin must be able to manage rule versions.
+
+Historical project validation must retain the rule version used at the time.
+
+## MODULE 9: SETBACK AND BUILDABLE ENVELOPE ENGINE
+
+This module must use deterministic geometry.
+
+Process:
+
+1. Read plot polygon.
+2. Identify boundary classifications.
+3. Identify road-facing boundaries.
+4. Identify project jurisdiction.
+5. Load applicable verified rules.
+6. Calculate required setbacks.
+7. Generate setback boundaries.
+8. Generate the buildable envelope.
+9. Check building footprint.
+10. Calculate violations.
+11. Return detailed validation results.
+
+Show a visual representation of:
+
+- Original plot.
+- Required setbacks.
+- Buildable envelope.
+- Proposed building footprint.
+- Violations.
+
+Never allow the AI model to determine the final result.
+
+## MODULE 10: SITE ANALYSIS
+
+Implement separate analysis services.
+
+### Natural Lighting
+
+Consider:
+
+- North direction.
+- Room orientation.
+- Window locations.
+- Open spaces.
+- Neighboring building obstructions.
+- Courtyards.
+- Light wells.
+
+### Ventilation
+
+Consider:
+
+- Window positions.
+- Door positions.
+- Opposing openings.
+- Possible cross-ventilation paths.
+- Courtyard ventilation.
+- Room geometry.
+- Neighboring obstructions.
+
+### Drainage and Rainwater
+
+Consider:
+
+- Plot levels.
+- Road levels.
+- Surface slope.
+- Roof drainage.
+- Rainwater collection.
+- Drainage outlets.
+- Roadside stormwater drains.
+- Potential water accumulation.
+
+### Open-to-Sky Areas
+
+Support:
+
+- Internal courtyards.
+- Side open spaces.
+- Rear open spaces.
+- Light wells.
+- Internal ventilation spaces.
+
+Provide clear indicators and recommendations.
+
+Do not claim accurate engineering simulation unless a validated engineering calculation is implemented.
+
+Clearly identify estimated results and missing site information.
+
+## MODULE 11: AI DESIGN GENERATION
+
+Build the design-generation workflow.
+
+Inputs:
+
+- Plot geometry.
+- Road information.
+- Neighbor information.
+- North direction.
+- Building requirements.
+- Room dimensions.
+- Floor count.
+- Vastu preferences.
+- Regulatory buildable envelope.
+- Site-analysis information.
+
+Process:
+
+1. Validate inputs.
+2. Create structured requirements.
+3. Load geometry constraints.
+4. Load verified regulatory constraints.
+5. Generate layout candidates.
+6. Convert candidate proposals into structured geometry.
+7. Validate each candidate.
+8. Reject geometrically invalid candidates.
+9. Reject candidates violating mandatory configured constraints.
+10. Evaluate remaining candidates.
+11. Rank candidates.
+12. Return up to five valid alternatives.
+
+Generate meaningfully different layouts, not five copies with minor changes.
+
+If five valid designs cannot be produced, return fewer and explain why.
+
+Each design must include:
+
+- Floor plan.
+- Room labels.
+- Room dimensions.
+- Room areas.
+- Total built-up area.
+- Building footprint.
+- Setback information.
+- Vastu evaluation.
+- Site-analysis indicators.
+- Regulatory validation.
+- Design explanation.
+
+The AI service must return structured data that is validated against a schema.
+
+Do not use AI-generated SVG or arbitrary text as the authoritative drawing geometry.
+
+Use structured coordinates and objects.
+
+## MODULE 12: DESIGN COMPARISON
+
+Create a comparison interface for alternative plans.
+
+Compare:
+
+- Room arrangement.
+- Room sizes.
+- Built-up area.
+- Space utilization.
+- Circulation.
+- Staircase location.
+- Natural-light indicators.
+- Ventilation indicators.
+- Vastu preferences.
+- Regulatory status.
+
+Allow the user to select one design.
+
+## MODULE 13: MULTI-FLOOR DESIGN
+
+Support:
+
+- Ground floor.
+- Upper floors.
+- Floor-specific room layouts.
+- Staircase continuity.
+- Lift alignment.
+- Service-shaft alignment.
+- Floor-to-floor heights.
+- Terrace.
+- Balconies.
+- Open-to-sky areas.
+
+Allow users to switch between floors.
+
+Provide an overlay to compare floor footprints and vertical alignments.
+
+## MODULE 14: CAD EDITOR
+
+This is a core product module.
+
+Build a real interactive CAD-style editor using editable vector geometry.
+
+Do not build a static drawing preview.
+
+Required tools:
+
+- Select.
+- Move.
+- Delete.
+- Line.
+- Wall.
+- Rectangle.
+- Polygon.
+- Polyline.
+- Circle.
+- Arc.
+- Text.
+- Dimension.
+- Door.
+- Window.
+- Staircase.
+- Room label.
+
+Wall features:
+
+- Draw wall.
+- Modify wall length.
+- Modify wall thickness.
+- Move wall.
+- Delete wall.
+- Join walls.
+- Split walls.
+- Snap walls.
+- Align walls.
+
+Door features:
+
+- Add door.
+- Change width.
+- Change position.
+- Change opening direction.
+
+Window features:
+
+- Add window.
+- Change width.
+- Change position.
+- Change orientation.
+
+Precision tools:
+
+- Grid.
+- Grid snapping.
+- Endpoint snapping.
+- Midpoint snapping.
+- Object snapping.
+- Alignment guides.
+- Zoom.
+- Pan.
+- Undo.
+- Redo.
+- Copy.
+- Paste.
+- Rotate.
+- Mirror.
+- Multi-select.
+
+Dimension editing must allow exact numerical values.
+
+Implement layers:
+
+- Plot boundary.
+- Setbacks.
+- External walls.
+- Internal walls.
+- Doors.
+- Windows.
+- Dimensions.
+- Room labels.
+- Staircases.
+- Furniture.
+- Drainage.
+- Electrical annotations.
+- Site elements.
+
+Each layer must support visibility and locking.
+
+Save drawing changes to the backend.
+
+Implement drawing version history.
+
+Revalidate affected geometry after edits.
+
+Warn users if modifications cause:
+
+- Setback violations.
+- Building footprint violations.
+- Invalid room boundaries.
+- Wall disconnections.
+- Invalid dimensions.
+- Room overlaps.
+
+## MODULE 15: ELEVATIONS AND SECTIONS
+
+Generate basic architectural elevations and sections from model data.
+
+Elevations:
+
+- Front.
+- Rear.
+- Left.
+- Right.
+
+Sections:
+
+- Ground level.
+- Floor levels.
+- Floor heights.
+- Roof level.
+- Terrace.
+- Staircase section, where available.
+- Vertical dimensions.
+
+Use actual building geometry and configured floor heights.
+
+Do not generate arbitrary illustrative drawings and present them as accurate architectural elevations or sections.
+
+## MODULE 16: EXPORT ENGINE
+
+Initial formats:
+
+### PDF
+
+Support:
+
+- Individual floor plans.
+- Complete floor-plan package.
+- Site plan.
+- Basic elevations.
+- Basic sections.
+- Validation report.
+
+### DXF
+
+Support:
+
+- Plot geometry.
+- Building geometry.
+- Walls.
+- Doors.
+- Windows.
+- Dimensions where supported.
+- Text.
+- Layers.
+
+Test DXF output in compatible CAD applications.
+
+### DWG
+
+Design an integration interface for future DWG interoperability.
+
+Investigate compatible licensed SDKs or conversion tools.
+
+Do not claim native DWG support unless it has been implemented and tested.
+
+Before export, validate:
+
+- Geometry.
+- Units.
+- Dimensions.
+- Layers.
+- Text.
+- File integrity.
+- Revision information.
+
+## MODULE 17: ADMIN MANAGEMENT
+
+Super Admin:
+
+- Create Admin.
+- Edit Admin.
+- Activate Admin.
+- Deactivate Admin.
+- Assign projects.
+- Reassign projects.
+- View workload.
+
+Admins:
+
+- Manage their permitted projects.
+- Generate designs.
+- Edit drawings.
+- Export files.
+
+Enforce all permissions in the backend.
+
+## MODULE 18: MONITORING
+
+Monitor:
+
+- Project count.
+- Projects created monthly.
+- Design-generation requests.
+- AI processing time.
+- Geometry processing time.
+- Export processing time.
+- Database size.
+- File storage.
+- CPU.
+- Memory.
+- Background-job failures.
+- API errors.
+
+The 300-project monthly estimate must not be implemented as a hard limit.
+
+---
+
+# PART 6 — DATABASE DESIGN
+
+Create a normalized relational database.
+
+Implement Prisma models and migrations for at least:
+
+1. User
+2. Role
+3. Permission
+4. Project
+5. ProjectAssignment
+6. Plot
+7. PlotBoundary
+8. PlotVertex
+9. SiteCondition
+10. Road
+11. NeighboringProperty
+12. BuildingRequirement
+13. Floor
+14. Room
+15. Wall
+16. Door
+17. Window
+18. Staircase
+19. DrawingObject
+20. DesignAlternative
+21. DesignVersion
+22. ValidationResult
+23. RegulatoryJurisdiction
+24. RegulatoryRule
+25. RegulatoryRuleVersion
+26. VastuProfile
+27. SiteAnalysisResult
+28. ExportJob
+29. GeneratedFile
+30. BackgroundJob
+31. UsageMetric
+32. SystemConfiguration
+
+Use appropriate relationships and constraints.
+
+Project deletion must not accidentally delete unrelated data.
+
+Use soft deletion where appropriate.
+
+Use database transactions for critical multi-table operations.
+
+Create database indexes for:
+
+- Project IDs.
+- User IDs.
+- Assigned Admin.
+- Project status.
+- Project creation date.
+- Geographic geometry.
+- Background-job status.
+
+Use PostGIS migrations or custom SQL where Prisma does not fully represent the required spatial operations.
+
+---
+
+# PART 7 — API DESIGN
+
+Create REST APIs under:
+
+/api/v1/
+
+Recommended routes:
+
+## Authentication
+
+POST /api/v1/auth/login
+
+POST /api/v1/auth/logout
+
+GET /api/v1/auth/me
+
+POST /api/v1/auth/forgot-password
+
+## Users
+
+GET /api/v1/users
+
+POST /api/v1/users
+
+GET /api/v1/users/:id
+
+PATCH /api/v1/users/:id
+
+PATCH /api/v1/users/:id/status
+
+## Projects
+
+GET /api/v1/projects
+
+POST /api/v1/projects
+
+GET /api/v1/projects/:id
+
+PATCH /api/v1/projects/:id
+
+DELETE /api/v1/projects/:id
+
+POST /api/v1/projects/:id/assign
+
+## Plot
+
+POST /api/v1/projects/:id/plot
+
+GET /api/v1/projects/:id/plot
+
+PATCH /api/v1/projects/:id/plot
+
+POST /api/v1/projects/:id/plot/validate
+
+## Requirements
+
+POST /api/v1/projects/:id/requirements
+
+GET /api/v1/projects/:id/requirements
+
+PATCH /api/v1/projects/:id/requirements
+
+## Site Analysis
+
+POST /api/v1/projects/:id/site-analysis
+
+GET /api/v1/projects/:id/site-analysis
+
+## Design Generation
+
+POST /api/v1/projects/:id/designs/generate
+
+GET /api/v1/projects/:id/designs
+
+GET /api/v1/projects/:id/designs/:designId
+
+POST /api/v1/projects/:id/designs/:designId/select
+
+## Geometry and Validation
+
+POST /api/v1/projects/:id/geometry/validate
+
+POST /api/v1/projects/:id/validation/run
+
+GET /api/v1/projects/:id/validation
+
+## CAD
+
+GET /api/v1/projects/:id/drawings
+
+PATCH /api/v1/projects/:id/drawings/:drawingId
+
+POST /api/v1/projects/:id/drawings/:drawingId/versions
+
+GET /api/v1/projects/:id/drawings/:drawingId/versions
+
+POST /api/v1/projects/:id/drawings/:drawingId/restore/:versionId
+
+## Exports
+
+POST /api/v1/projects/:id/exports/pdf
+
+POST /api/v1/projects/:id/exports/dxf
+
+GET /api/v1/exports/:jobId
+
+## Regulatory Rules
+
+GET /api/v1/regulations
+
+POST /api/v1/regulations
+
+PATCH /api/v1/regulations/:id
+
+POST /api/v1/regulations/:id/versions
+
+## Admin
+
+GET /api/v1/admin/dashboard
+
+GET /api/v1/admin/monitoring
+
+GET /api/v1/admin/jobs
+
+All endpoints must have:
+
+- Request validation.
+- Authentication where required.
+- Permission checks.
+- Consistent response formats.
+- Error handling.
+- Appropriate HTTP status codes.
+
+Generate OpenAPI documentation.
+
+---
+
+# PART 8 — PROJECT AND DRAWING DATA FORMAT
+
+Use a structured geometry model.
+
+Each drawing must store:
+
+- Drawing ID.
+- Project ID.
+- Floor ID.
+- Drawing version.
+- Units.
+- Scale.
+- Coordinate system.
+- Objects.
+- Layers.
+- Dimensions.
+- Metadata.
+
+Example conceptual drawing object:
+
+{
+  "id": "object-id",
+  "type": "wall",
+  "layer": "internal-walls",
+  "start": {
+    "x": 0,
+    "y": 0
+  },
+  "end": {
+    "x": 3000,
+    "y": 0
+  },
+  "thickness": 150,
+  "unit": "mm"
+}
+
+This is a conceptual data structure. Implement proper TypeScript schemas and validation.
+
+Room objects must contain:
+
+- Room ID.
+- Name.
+- Floor ID.
+- Boundary geometry.
+- Calculated area.
+- Preferred dimensions.
+- Actual dimensions.
+- Room type.
+
+Door and window objects must reference their associated wall geometry where applicable.
+
+The drawing model must support versioning and deterministic exports.
+
+---
+
+# PART 9 — APPLICATION USER INTERFACE
+
+Create a professional architectural software interface.
+
+Design direction:
+
+- Clean.
+- Modern.
+- Professional.
+- Minimal.
+- Desktop-first.
+- Technical but easy to understand.
+- Clear hierarchy.
+- Good use of whitespace.
+- Consistent design system.
+
+Avoid unnecessary gradients and excessive decoration.
+
+Use clear status indicators.
+
+## Main navigation
+
+- Dashboard.
+- Projects.
+- Create Project.
+- Design Generator.
+- CAD Editor.
+- Validation.
+- Exports.
+- Regulatory Rules.
+- Admin Management.
+- Settings.
+
+## Project workflow interface
+
+Create a step-based workflow:
+
+1. Project Information.
+2. Plot Information.
+3. Road and Neighbor Information.
+4. Building Requirements.
+5. Vastu Preferences.
+6. Site Analysis.
+7. Design Generation.
+8. Design Comparison.
+9. CAD Editing.
+10. Validation.
+11. Drawing Export.
+
+Provide progress indicators.
+
+Allow users to save incomplete projects and continue later.
+
+---
+
+# PART 10 — SECURITY
+
+Implement:
+
+- Password hashing.
+- HTTPS-ready configuration.
+- Secure cookies or an appropriately secured token strategy.
+- CSRF protection where applicable.
+- Input validation.
+- API rate limiting.
+- Authorization checks.
+- File-access authorization.
+- SQL injection protection.
+- XSS protection.
+- Secure environment variables.
+- Session expiration.
+- Secure database configuration.
+- Backup protection.
+
+Do not expose AI API keys in frontend code.
+
+Do not expose private storage directories.
+
+Do not trust frontend-supplied role or permission values.
+
+---
+
+# PART 11 — TESTING
+
+Implement automated tests.
+
+## Unit Tests
+
+Test:
+
+- Geometry calculations.
+- Area calculations.
+- Polygon validity.
+- Setback calculations.
+- Regulatory rule applicability.
+- Room dimensions.
+- Wall connections.
+- Authorization.
+
+## Integration Tests
+
+Test:
+
+- Authentication.
+- Project creation.
+- Project persistence.
+- Plot editing.
+- Design generation jobs.
+- Validation jobs.
+- CAD persistence.
+- File storage.
+- Export jobs.
+- Version restoration.
+
+## End-to-End Tests
+
+Test the complete workflow:
+
+1. Login as Admin.
+2. Create project.
+3. Enter plot dimensions.
+4. Draw site boundary.
+5. Enter road information.
+6. Add building requirements.
+7. Generate alternatives.
+8. Select a design.
+9. Edit a wall.
+10. Save a revision.
+11. Run validation.
+12. Export PDF.
+13. Export DXF.
+14. Reopen the project.
+15. Confirm saved data remains correct.
+
+Create automated regression tests for geometry calculations.
+
+Use known expected values for test plots.
+
+---
+
+# PART 12 — DEPLOYMENT
+
+Prepare the application for Linux VPS deployment.
+
+Use Docker and Docker Compose.
+
+Expected services:
+
+- Frontend or frontend web server.
+- Backend API.
+- PostgreSQL with PostGIS.
+- Redis.
+- Background worker.
+- Nginx.
+- Private storage volume.
+
+Create:
+
+- Dockerfile.
+- docker-compose.yml.
+- .env.example.
+- Database migration scripts.
+- Health-check endpoints.
+- Production build scripts.
+- Backup scripts.
+- Restore instructions.
+- Deployment documentation.
+
+Do not overwrite an existing production application or its services.
+
+If deploying alongside an existing application, use isolated containers, separate ports, separate databases, and separate volumes.
+
+Do not hardcode passwords or secrets.
+
+Provide clear setup instructions for:
+
+1. Local development.
+2. Database setup.
+3. Environment variables.
+4. Running migrations.
+5. Creating the initial Super Admin.
+6. Starting the application.
+7. Building production assets.
+8. VPS deployment.
+9. Backup.
+10. Restore.
+
+---
+
+# PART 13 — DEVELOPMENT EXECUTION STRATEGY
+
+Do not attempt to generate every module as one unverified block of code.
+
+Build the application incrementally while preserving the complete architecture.
+
+## Stage 1: Foundation
+
+Implement:
+
+- Project structure.
+- Frontend.
+- Backend.
+- PostgreSQL.
+- PostGIS.
+- Prisma.
+- Authentication.
+- Super Admin.
+- Five additional Admin accounts.
+- RBAC.
+- Dashboard.
+- Project CRUD.
+- Database persistence.
+
+Acceptance: A user can securely log in, create projects, edit them, and reopen them after restarting the application.
+
+## Stage 2: Plot and Geometry
+
+Implement:
+
+- Plot form.
+- Plot drawing editor.
+- Exact dimensions.
+- Irregular polygons.
+- Road information.
+- North direction.
+- Geometry validation.
+- Area calculations.
+
+Acceptance: A plot can be entered, drawn, saved, reopened, and validated without losing dimensional accuracy.
+
+## Stage 3: Building Requirements
+
+Implement:
+
+- Floor configuration.
+- Room requirements.
+- Room dimensions.
+- Vastu preferences.
+- Requirement validation.
+
+Acceptance: A complete building requirement specification can be saved and reused for design generation.
+
+## Stage 4: Regulatory and Setback Engine
+
+Implement:
+
+- Regulatory data model.
+- Versioned rules.
+- Buildable envelope.
+- Setback calculations.
+- Validation results.
+- Missing-rule warnings.
+
+Acceptance: Verified test cases produce the expected deterministic results.
+
+Do not use unverified regulatory numbers.
+
+## Stage 5: AI Design Generation
+
+Implement:
+
+- AI service interface.
+- Structured requirement conversion.
+- Candidate layout generation.
+- Geometry conversion.
+- Candidate validation.
+- Alternative comparison.
+
+Acceptance: Valid alternatives are generated from actual project data and stored in the database.
+
+## Stage 6: CAD Editor
+
+Implement:
+
+- Editable walls.
+- Doors.
+- Windows.
+- Dimensions.
+- Layers.
+- Snapping.
+- Undo and redo.
+- Save.
+- Version history.
+
+Acceptance: The user can edit a generated plan, save it, reopen it, and export the same geometry.
+
+## Stage 7: Site Analysis
+
+Implement:
+
+- Natural-light indicators.
+- Ventilation indicators.
+- Open-to-sky analysis.
+- Drainage recommendations.
+- Rainwater indicators.
+
+Acceptance: Results are generated from actual site and drawing data, with assumptions and limitations displayed.
+
+## Stage 8: Exports
+
+Implement:
+
+- PDF.
+- DXF.
+- Drawing packages.
+- Basic elevations.
+- Basic sections.
+
+Acceptance: Exported files are valid, dimensionally consistent, and tested in compatible viewers or CAD applications.
+
+## Stage 9: Production Readiness
+
+Implement:
+
+- Security tests.
+- Performance tests.
+- Background-job reliability.
+- Backup and restore.
+- Monitoring.
+- Documentation.
+- Deployment.
+
+Acceptance: The complete implemented workflow passes end-to-end tests.
+
+---
+
+# PART 14 — REQUIRED FIRST RESPONSE AND WORKING METHOD
+
+Before writing substantial code:
+
+1. Inspect the current Google AI Studio project and available build environment.
+2. Identify which services and runtime capabilities are supported.
+3. Explain the proposed repository structure.
+4. Identify any limitations involving PostgreSQL, PostGIS, Redis, private file storage, AI APIs, and deployment.
+5. Present the architecture.
+6. Identify external credentials and integrations that must be configured.
+7. Create an implementation checklist.
+8. Begin Stage 1.
+
+If the environment cannot host PostgreSQL, PostGIS, Redis, or persistent backend services, do not replace them with localStorage and claim the production architecture is complete.
+
+Instead:
+
+- Build the correct integration interfaces.
+- Create the backend and database schema.
+- Provide local Docker configuration.
+- Document external VPS or database setup.
+- Clearly distinguish working functionality from unavailable integrations.
+
+## Working Rules
+
+- Do not remove previously implemented working functionality.
+- Do not overwrite working files without inspecting them.
+- Keep the project buildable after each stage.
+- Fix TypeScript errors before continuing.
+- Fix database migration errors before continuing.
+- Run tests after implementing each major module.
+- Do not leave broken imports.
+- Do not use fake API responses in production paths.
+- Do not silently skip required modules.
+- Do not declare completion without evidence.
+
+At the end of each stage, report:
+
+1. Files created.
+2. Files modified.
+3. Features implemented.
+4. Database changes.
+5. APIs implemented.
+6. Tests executed.
+7. Test results.
+8. Known limitations.
+9. External setup required.
+10. Next implementation stage.
+
+Maintain a development checklist so work can continue across multiple AI Studio sessions.
+
+---
+
+# PART 15 — FINAL DEFINITION OF DONE
+
+The product is considered ready for its initial production release only when:
+
+- Authentication works.
+- Super Admin and Admin permissions work.
+- Projects persist in PostgreSQL.
+- Unlimited project creation is supported at the application level.
+- Plot dimensions are stored accurately.
+- Irregular plot geometry works.
+- Road and neighboring-building information is supported.
+- Building requirements can be saved.
+- Vastu preferences work.
+- Applicable verified setback rules are evaluated deterministically.
+- Buildable envelopes are generated.
+- Up to five valid design alternatives can be generated when possible.
+- Design alternatives use real editable geometry.
+- Multi-floor plans are supported.
+- CAD editing works.
+- Drawing revisions persist.
+- Geometry validation works after editing.
+- Site-analysis indicators work from supplied data.
+- PDF export works.
+- DXF export works.
+- Basic elevations and sections are generated from model data.
+- File access is secure.
+- Background jobs work.
+- Database and file backups can be restored.
+- End-to-end tests pass.
+- Deployment documentation is complete.
+
+Do not claim government approval, professional architectural certification, or structural safety certification unless the relevant qualified professional or authority has actually provided it.
+
+---
+
+# FINAL INSTRUCTION
+
+Start by designing the complete repository and system architecture.
+
+Then implement Stage 1 fully.
+
+Do not stop after generating the dashboard.
+
+Do not compress the entire product into a superficial demonstration.
+
+Build a real, modular architectural planning application with a strong geometry foundation, persistent database, secure backend, extensible AI service, editable CAD system, and traceable regulatory validation.
+
+Prioritize correctness, maintainability, and real functionality over the number of screens generated.
+
+The final result must be a maintainable software product that ORVEXA Technologies can continue developing, testing, deploying, and commercializing.

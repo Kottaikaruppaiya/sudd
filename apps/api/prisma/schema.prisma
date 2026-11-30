@@ -1,0 +1,590 @@
+// ORVEXA Architect — Normalized PostgreSQL + PostGIS Production Schema (32 Models)
+// Canonical geometry unit: millimetres (mm). Spatial columns managed via PostGIS migration 0001_init_postgis.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [postgis]
+}
+
+enum UserRoleEnum {
+  SUPER_ADMIN
+  ADMIN
+  CUSTOMER
+  ARCHITECT
+  CIVIL_ENGINEER
+  FIRM
+}
+
+enum ProjectStatusEnum {
+  DRAFT
+  PLOT_CONFIGURED
+  REQUIREMENTS_SET
+  SITE_ANALYZED
+  DESIGN_GENERATED
+  CAD_IN_PROGRESS
+  AWAITING_VALIDATION
+  VALIDATED
+  COMPLETED
+  ARCHIVED
+}
+
+enum VerificationStatusEnum {
+  VERIFIED
+  UNVERIFIED
+  DRAFT
+  DEPRECATED
+}
+
+model User {
+  id           String              @id @default(uuid()) @db.Uuid
+  email        String              @unique
+  fullName     String
+  passwordHash String
+  roleId       String              @db.Uuid
+  role         Role                @relation(fields: [roleId], references: [id])
+  isActive     Boolean             @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  assignments  ProjectAssignment[]
+  createdFiles GeneratedFile[]
+  versions     DesignVersion[]
+
+  @@index([email])
+  @@index([roleId])
+}
+
+model Role {
+  id          String       @id @default(uuid()) @db.Uuid
+  name        UserRoleEnum @unique
+  description String
+  users       User[]
+  permissions Permission[]
+}
+
+model Permission {
+  id          String @id @default(uuid()) @db.Uuid
+  key         String @unique
+  description String
+  roles       Role[]
+}
+
+model Project {
+  id              String                @id @default(uuid()) @db.Uuid
+  code            String                @unique
+  name            String
+  location        String
+  state           String                @default("Tamil Nadu")
+  district        String
+  localAuthority  String                @default("")
+  jurisdictionId  String?               @db.Uuid
+  jurisdiction    RegulatoryJurisdiction? @relation(fields: [jurisdictionId], references: [id])
+  buildingType    String                @default("DETACHED_RESIDENTIAL")
+  status          ProjectStatusEnum     @default(DRAFT)
+  createdByUserId String                @db.Uuid
+  assignedAdminId String?               @db.Uuid
+  selectedDesignId String?              @db.Uuid
+  isArchived      Boolean               @default(false)
+  deletedAt       DateTime?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  assignments     ProjectAssignment[]
+  plot            Plot?
+  siteCondition   SiteCondition?
+  requirement     BuildingRequirement?
+  vastuProfile    VastuProfile?
+  designs         DesignAlternative[]
+  validations     ValidationResult[]
+  siteAnalyses    SiteAnalysisResult[]
+  exportJobs      ExportJob[]
+  files           GeneratedFile[]
+  backgroundJobs  BackgroundJob[]
+  importedFiles   ImportedSourceFile[]
+  projectImports  ProjectImport[]
+  drawingSheets   DrawingSheet[]
+
+  @@index([assignedAdminId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ProjectAssignment {
+  id         String   @id @default(uuid()) @db.Uuid
+  projectId  String   @db.Uuid
+  userId     String   @db.Uuid
+  assignedAt DateTime @default(now())
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([projectId])
+  @@index([userId])
+}
+
+model Plot {
+  id            String         @id @default(uuid()) @db.Uuid
+  projectId     String         @unique @db.Uuid
+  shapeType     String
+  displayUnit   String         @default("ft")
+  northAngleDeg Float          @default(0)
+  rotationDeg   Float          @default(0)
+  areaMm2       Float
+  perimeterMm   Float
+  geomWkt       String?
+  project       Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  boundaries    PlotBoundary[]
+  vertices      PlotVertex[]
+  roads         Road[]
+  neighbors     NeighboringProperty[]
+}
+
+model PlotBoundary {
+  id              String  @id @default(uuid()) @db.Uuid
+  plotId          String  @db.Uuid
+  edgeIndex       Int
+  label           String
+  classification  String
+  enteredLengthMm Float?
+  computedLengthMm Float
+  isRoadFacing    Boolean @default(false)
+  plot            Plot    @relation(fields: [plotId], references: [id], onDelete: Cascade)
+
+  @@index([plotId])
+}
+
+model PlotVertex {
+  id          String @id @default(uuid()) @db.Uuid
+  plotId      String @db.Uuid
+  vertexIndex Int
+  xMm         Float
+  yMm         Float
+  plot        Plot   @relation(fields: [plotId], references: [id], onDelete: Cascade)
+
+  @@index([plotId])
+}
+
+model SiteCondition {
+  id                    String  @id @default(uuid()) @db.Uuid
+  projectId             String  @unique @db.Uuid
+  plotLevelOffsetMm     Float   @default(0)
+  surfaceSlopeDirection String?
+  soilOrDrainageNotes   String  @default("")
+  project               Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Road {
+  id                 String  @id @default(uuid()) @db.Uuid
+  plotId             String  @db.Uuid
+  edgeIndex          Int
+  widthMm            Float
+  direction          String
+  roadLevelOffsetMm  Float   @default(0)
+  hasStormwaterDrain Boolean @default(false)
+  accessNotes        String  @default("")
+  plot               Plot    @relation(fields: [plotId], references: [id], onDelete: Cascade)
+
+  @@index([plotId])
+}
+
+model NeighboringProperty {
+  id                        String  @id @default(uuid()) @db.Uuid
+  plotId                    String  @db.Uuid
+  edgeIndex                 Int
+  buildingPresent           Boolean @default(false)
+  estimatedHeightMm         Float   @default(0)
+  distanceFromBoundaryMm    Float   @default(0)
+  obstructionNotes          String  @default("")
+  knownWindowFacingBoundary Boolean @default(false)
+  plot                      Plot    @relation(fields: [plotId], references: [id], onDelete: Cascade)
+
+  @@index([plotId])
+}
+
+model BuildingRequirement {
+  id                   String  @id @default(uuid()) @db.Uuid
+  projectId            String  @unique @db.Uuid
+  buildingType         String
+  displayUnit          String  @default("ft")
+  totalFloors          Int     @default(1)
+  floorCapMode         String  @default("GROUND_PLUS_FIVE")
+  naturalLanguageNotes String  @default("")
+  project              Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  floors               Floor[]
+}
+
+model Floor {
+  id             String              @id @default(uuid()) @db.Uuid
+  requirementId  String?             @db.Uuid
+  designId       String?             @db.Uuid
+  level          Int
+  label          String
+  floorHeightMm  Float               @default(3000)
+  isTerrace      Boolean             @default(false)
+  requirement    BuildingRequirement? @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  design         DesignAlternative?  @relation(fields: [designId], references: [id], onDelete: Cascade)
+  rooms          Room[]
+  walls          Wall[]
+  doors          Door[]
+  windows        Window[]
+  staircases     Staircase[]
+  drawingObjects DrawingObject[]
+
+  @@index([designId])
+}
+
+model Room {
+  id               String @id @default(uuid()) @db.Uuid
+  floorId          String @db.Uuid
+  name             String
+  roomType         String
+  preferredWidthMm Float
+  preferredDepthMm Float
+  minWidthMm       Float
+  minDepthMm       Float
+  areaMm2          Float
+  polygonJson      Json
+  floor            Floor  @relation(fields: [floorId], references: [id], onDelete: Cascade)
+
+  @@index([floorId])
+}
+
+model Wall {
+  id          String  @id @default(uuid()) @db.Uuid
+  floorId     String  @db.Uuid
+  startXMm    Float
+  startYMm    Float
+  endXMm      Float
+  endYMm      Float
+  thicknessMm Float   @default(230)
+  isExternal  Boolean @default(false)
+  floor       Floor   @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  doors       Door[]
+  windows     Window[]
+
+  @@index([floorId])
+}
+
+model Door {
+  id             String  @id @default(uuid()) @db.Uuid
+  floorId        String  @db.Uuid
+  wallId         String? @db.Uuid
+  xMm            Float
+  yMm            Float
+  angleDeg       Float
+  widthMm        Float
+  swingDirection String
+  floor          Floor   @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  wall           Wall?   @relation(fields: [wallId], references: [id], onDelete: SetNull)
+}
+
+model Window {
+  id             String  @id @default(uuid()) @db.Uuid
+  floorId        String  @db.Uuid
+  wallId         String? @db.Uuid
+  xMm            Float
+  yMm            Float
+  angleDeg       Float
+  widthMm        Float
+  sillHeightMm   Float   @default(900)
+  lintelHeightMm Float   @default(2100)
+  floor          Floor   @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  wall           Wall?   @relation(fields: [wallId], references: [id], onDelete: SetNull)
+}
+
+model Staircase {
+  id          String @id @default(uuid()) @db.Uuid
+  floorId     String @db.Uuid
+  originXMm   Float
+  originYMm   Float
+  widthMm     Float
+  lengthMm    Float
+  rotationDeg Float  @default(0)
+  flightCount Int    @default(2)
+  riserCount  Int    @default(14)
+  floor       Floor  @relation(fields: [floorId], references: [id], onDelete: Cascade)
+}
+
+model DrawingObject {
+  id      String @id @default(uuid()) @db.Uuid
+  floorId String @db.Uuid
+  type    String
+  layer   String
+  payload Json
+  floor   Floor  @relation(fields: [floorId], references: [id], onDelete: Cascade)
+
+  @@index([floorId])
+}
+
+model DesignAlternative {
+  id                   String          @id @default(uuid()) @db.Uuid
+  projectId            String          @db.Uuid
+  title                String
+  strategyLabel        String
+  generationSource     String
+  aiModel              String?
+  isSelected           Boolean         @default(false)
+  totalBuiltUpAreaMm2  Float
+  footprintAreaMm2     Float
+  explanation          String
+  vastuEvaluationJson  Json
+  createdAt            DateTime        @default(now())
+  project              Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  floors               Floor[]
+  versions             DesignVersion[]
+  validations          ValidationResult[]
+
+  @@index([projectId])
+}
+
+model DesignVersion {
+  id                  String            @id @default(uuid()) @db.Uuid
+  designAlternativeId String            @db.Uuid
+  versionNumber       Int
+  commitMessage       String
+  snapshotJson        Json
+  createdByUserId     String            @db.Uuid
+  createdAt           DateTime          @default(now())
+  designAlternative   DesignAlternative @relation(fields: [designAlternativeId], references: [id], onDelete: Cascade)
+  createdBy           User              @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@index([designAlternativeId])
+}
+
+model ValidationResult {
+  id                   String             @id @default(uuid()) @db.Uuid
+  projectId            String             @db.Uuid
+  designAlternativeId  String?            @db.Uuid
+  overallStatus        String
+  hasVerifiedRules     Boolean
+  missingRulesNotice   String?
+  groundCoveragePct    Float
+  achievedFsi          Float
+  setbacksJson         Json
+  issuesJson           Json
+  ruleSnapshotsJson    Json
+  evaluatedAt          DateTime           @default(now())
+  project              Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  designAlternative    DesignAlternative? @relation(fields: [designAlternativeId], references: [id], onDelete: SetNull)
+
+  @@index([projectId])
+}
+
+model RegulatoryJurisdiction {
+  id             String           @id @default(uuid()) @db.Uuid
+  state          String
+  localAuthority String
+  jurisdiction   String
+  projects       Project[]
+  rules          RegulatoryRule[]
+}
+
+model RegulatoryRule {
+  id               String                  @id @default(uuid()) @db.Uuid
+  jurisdictionId   String                  @db.Uuid
+  code             String                  @unique
+  title            String
+  category         String
+  buildingCategory String
+  plotCategory     String
+  activeVersionId  String?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+  jurisdiction     RegulatoryJurisdiction  @relation(fields: [jurisdictionId], references: [id], onDelete: Restrict)
+  versions         RegulatoryRuleVersion[]
+}
+
+model RegulatoryRuleVersion {
+  id                      String                 @id @default(uuid()) @db.Uuid
+  ruleId                  String                 @db.Uuid
+  versionNumber           Int
+  effectiveDate           DateTime
+  sourceDocument          String
+  applicabilityJson       Json
+  formulaType             String
+  numericValue            Float
+  unit                    String
+  verificationStatus      VerificationStatusEnum @default(UNVERIFIED)
+  reviewerName            String?
+  reviewedAt              DateTime?
+  notes                   String                 @default("")
+  createdAt               DateTime               @default(now())
+  rule                    RegulatoryRule         @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+}
+
+model VastuProfile {
+  id              String   @id @default(uuid()) @db.Uuid
+  projectId       String   @unique @db.Uuid
+  enabled         Boolean  @default(true)
+  preferencesJson Json
+  updatedAt       DateTime @updatedAt
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model SiteAnalysisResult {
+  id          String   @id @default(uuid()) @db.Uuid
+  projectId   String   @db.Uuid
+  payloadJson Json
+  evaluatedAt DateTime @default(now())
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model ExportJob {
+  id            String          @id @default(uuid()) @db.Uuid
+  projectId     String          @db.Uuid
+  format        String
+  packageScope  String
+  status        String
+  createdAt     DateTime        @default(now())
+  project       Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  files         GeneratedFile[]
+
+  @@index([projectId])
+}
+
+model GeneratedFile {
+  id                   String     @id @default(uuid()) @db.Uuid
+  projectId            String     @db.Uuid
+  exportJobId          String?    @db.Uuid
+  format               String
+  fileName             String
+  storagePath          String
+  mimeType             String
+  sizeBytes            Int
+  sha256               String
+  drawingVersionNumber Int
+  createdByUserId      String     @db.Uuid
+  createdAt            DateTime   @default(now())
+  project              Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  exportJob            ExportJob? @relation(fields: [exportJobId], references: [id], onDelete: SetNull)
+  createdBy            User       @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@index([projectId])
+}
+
+model BackgroundJob {
+  id           String    @id @default(uuid()) @db.Uuid
+  projectId    String?   @db.Uuid
+  jobType      String
+  status       String
+  progress     Int       @default(0)
+  attempts     Int       @default(0)
+  maxAttempts  Int       @default(3)
+  startedAt    DateTime?
+  completedAt  DateTime?
+  errorDetails String?
+  createdAt    DateTime  @default(now())
+  project      Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([projectId])
+}
+
+model UsageMetric {
+  id           String   @id @default(uuid()) @db.Uuid
+  metricKey    String
+  numericValue Float
+  metadataJson Json?
+  recordedAt   DateTime @default(now())
+
+  @@index([metricKey, recordedAt])
+}
+
+model SystemConfiguration {
+  id           String   @id @default(uuid()) @db.Uuid
+  floorCapMode String   @default("GROUND_PLUS_FIVE")
+  aiProvider   String   @default("gemini")
+  aiModel      String   @default("gemini-4-hydrogen")
+  defaultState String   @default("Tamil Nadu")
+  updatedAt    DateTime @updatedAt
+}
+
+model ImportedSourceFile {
+  id               String          @id @default(uuid()) @db.Uuid
+  projectId        String          @db.Uuid
+  originalFileName String
+  fileFormat       String
+  mimeType         String
+  sizeBytes        Int
+  sha256           String
+  storagePath      String
+  isImmutable      Boolean         @default(true)
+  uploadedByUserId String          @db.Uuid
+  uploadedAt       DateTime        @default(now())
+  project          Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  imports          ProjectImport[]
+
+  @@index([projectId])
+}
+
+model ProjectImport {
+  id                        String             @id @default(uuid()) @db.Uuid
+  projectId                 String             @db.Uuid
+  sourceFileId              String             @db.Uuid
+  status                    String
+  extractionMethod          String
+  dimensionalAccuracyStatus String             @default("UNVERIFIED_IMPORT")
+  extractedDataJson         Json
+  verifiedDataJson          Json?
+  inconsistenciesJson       Json
+  verifiedByUserId          String?            @db.Uuid
+  verifiedAt                DateTime?
+  convertedAt               DateTime?
+  createdAt                 DateTime           @default(now())
+  updatedAt                 DateTime           @updatedAt
+  project                   Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sourceFile                ImportedSourceFile @relation(fields: [sourceFileId], references: [id], onDelete: Restrict)
+
+  @@index([projectId])
+}
+
+model DrawingSheet {
+  id                  String   @id @default(uuid()) @db.Uuid
+  projectId           String   @db.Uuid
+  drawingNumber       String
+  drawingTitle        String
+  sheetType           String
+  sheetSize           String   @default("A3")
+  scale               String   @default("1:100")
+  revisionCode        String   @default("R0")
+  issueDate           String
+  companyName         String   @default("")
+  clientName          String   @default("")
+  drawnBy             String   @default("")
+  floorLevelsJson     Json
+  revisionHistoryJson Json
+  updatedAt           DateTime @updatedAt
+  project             Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model LiftShaft {
+  id          String @id @default(uuid()) @db.Uuid
+  floorId     String @db.Uuid
+  originXMm   Float
+  originYMm   Float
+  widthMm     Float
+  lengthMm    Float
+  rotationDeg Float  @default(0)
+  mark        String @default("LIFT")
+}
+
+model Column {
+  id           String  @id @default(uuid()) @db.Uuid
+  floorId      String  @db.Uuid
+  xMm          Float
+  yMm          Float
+  widthMm      Float
+  depthMm      Float
+  mark         String
+  isStructural Boolean @default(true)
+}
+

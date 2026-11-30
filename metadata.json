@@ -1,0 +1,6 @@
+{
+  "name": "ORVEXA Architect",
+  "description": "AI-Powered Residential Architectural Planning, Regulatory Validation, and 2D CAD Platform by ORVEXA Technologies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

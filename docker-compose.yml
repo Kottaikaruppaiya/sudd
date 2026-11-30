@@ -1,0 +1,80 @@
+services:
+  orvexa_postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: orvexa_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: orvexa_architect
+      POSTGRES_USER: orvexa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_production}
+    volumes:
+      - orvexa_pgdata:/var/lib/postgresql/data
+    networks:
+      - orvexa_private_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orvexa -d orvexa_architect"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  orvexa_redis:
+    image: redis:7-alpine
+    container_name: orvexa_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - orvexa_redis_data:/data
+    networks:
+      - orvexa_private_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  orvexa_api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile
+    container_name: orvexa_api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://orvexa:${POSTGRES_PASSWORD:-change_me_in_production}@orvexa_postgres:5432/orvexa_architect
+      REDIS_URL: redis://orvexa_redis:6379
+      SESSION_SECRET: ${SESSION_SECRET:-replace_with_32_char_secret}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ORVEXA_STORAGE_DIR: /app/storage/private
+    volumes:
+      - orvexa_private_storage:/app/storage
+    depends_on:
+      orvexa_postgres:
+        condition: service_healthy
+      orvexa_redis:
+        condition: service_healthy
+    networks:
+      - orvexa_private_net
+
+  orvexa_nginx:
+    image: nginx:1.27-alpine
+    container_name: orvexa_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infrastructure/docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - orvexa_api
+    networks:
+      - orvexa_private_net
+
+networks:
+  orvexa_private_net:
+    driver: bridge
+
+volumes:
+  orvexa_pgdata:
+  orvexa_redis_data:
+  orvexa_private_storage:
